@@ -4,13 +4,37 @@
 <meta charset="UTF-8">
 <title>Optics Simulator</title>
 <style>
+  :root {
+    --bg1: #e8eaf6; --bg2: #f5f7fa; --card: #fff; --text: #222;
+    --text-muted: #666; --primary: #1a237e; --primary-light: #3949ab;
+    --border: #ddd; --grid: #eee; --axis: #999; --slider-bg: #e8eaf6;
+    --result-bg: #e8eaf6; --info-bg: #fff8e1; --info-border: #ffb300;
+    --menu-card-bg: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    --menu-card-text: #0d47a1; --menu-card-border: #1976d2;
+    --soon-bg: linear-gradient(135deg, #f5f5f5, #eeeeee); --soon-text: #888;
+    --canvas-bg: #fff;
+    --shadow: 0 2px 10px rgba(0,0,0,0.1);
+    --shadow-lg: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  html.dark, body.dark {
+    --bg1: #121212; --bg2: #1e1e1e; --card: #2a2a2a; --text: #e0e0e0;
+    --text-muted: #aaa; --primary: #90caf9; --primary-light: #64b5f6;
+    --border: #444; --grid: #333; --axis: #666; --slider-bg: #333;
+    --result-bg: #333; --info-bg: #3a3320; --info-border: #ffb300;
+    --menu-card-bg: linear-gradient(135deg, #1a2a3a, #2a3a4a);
+    --menu-card-text: #90caf9; --menu-card-border: #64b5f6;
+    --soon-bg: linear-gradient(135deg, #2a2a2a, #333); --soon-text: #666;
+    --canvas-bg: #1e1e1e;
+    --shadow: 0 2px 10px rgba(0,0,0,0.4);
+    --shadow-lg: 0 4px 20px rgba(0,0,0,0.5);
+  }
   * { box-sizing: border-box; }
   body {
     font-family: Arial, Tahoma, sans-serif;
-    background: linear-gradient(135deg, #e8eaf6 0%, #f5f7fa 100%);
-    margin: 0; padding: 20px; color: #222;
-    direction: ltr;
-    min-height: 100vh;
+    background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+    margin: 0; padding: 20px; color: var(--text);
+    direction: ltr; min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
   }
   body.rtl { direction: rtl; }
 
@@ -18,114 +42,114 @@
     max-width: 1100px; margin: 0 auto 20px;
     display: flex; justify-content: space-between; align-items: center;
   }
-  .header h1 { color: #1a237e; margin: 0; font-size: 22px; }
-  .lang-btn {
-    padding: 6px 14px; background: #fff; color: #1a237e;
-    border: 1px solid #c5cae9; border-radius: 6px;
+  .header h1 { color: var(--primary); margin: 0; font-size: 22px; }
+  .header-btns { display: flex; gap: 8px; }
+  .icon-btn {
+    padding: 6px 14px; background: var(--card); color: var(--primary);
+    border: 1px solid var(--border); border-radius: 6px;
     cursor: pointer; font-size: 13px; font-weight: bold;
   }
-  .lang-btn:hover { background: #e8eaf6; }
+  .icon-btn:hover { background: var(--slider-bg); }
 
-  /* Menu */
   #menuScreen {
     max-width: 900px; margin: 40px auto;
-    background: #fff; padding: 40px;
-    border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    background: var(--card); padding: 40px;
+    border-radius: 16px; box-shadow: var(--shadow-lg);
   }
-  #menuScreen h2 { text-align: center; color: #1a237e; margin-top: 0; }
-  #menuScreen .sub { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+  #menuScreen h2 { text-align: center; color: var(--primary); margin-top: 0; }
+  #menuScreen .sub { text-align: center; color: var(--text-muted); margin-bottom: 30px; font-size: 14px; }
   .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; } }
   .menu-card {
     padding: 22px; border-radius: 12px; cursor: pointer;
     transition: transform 0.15s, box-shadow 0.15s;
     border: 2px solid transparent;
-    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
-    color: #0d47a1;
+    background: var(--menu-card-bg); color: var(--menu-card-text);
   }
   .menu-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 6px 18px rgba(13,71,161,0.2);
-    border-color: #1976d2;
+    border-color: var(--menu-card-border);
   }
   .menu-card .icon { font-size: 28px; margin-bottom: 8px; }
   .menu-card .title { font-weight: bold; font-size: 16px; }
-  .menu-card .desc { font-size: 12px; color: #1565c0; margin-top: 6px; opacity: 0.85; }
+  .menu-card .desc { font-size: 12px; margin-top: 6px; opacity: 0.85; }
   .menu-card.soon {
-    background: linear-gradient(135deg, #f5f5f5, #eeeeee);
-    color: #888; cursor: not-allowed; border: 2px dashed #ccc;
+    background: var(--soon-bg); color: var(--soon-text);
+    cursor: not-allowed; border: 2px dashed var(--border);
   }
-  .menu-card.soon:hover { transform: none; box-shadow: none; border-color: #ccc; }
+  .menu-card.soon:hover { transform: none; box-shadow: none; border-color: var(--border); }
   .menu-card .badge {
     display: inline-block; margin-top: 8px; background: #ffb300; color: #fff;
     padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: bold;
   }
 
-  /* Screens */
   .screen { display: none; max-width: 1100px; margin: 0 auto; }
   .screen.active { display: block; }
   .container {
-    background: #fff; padding: 20px; border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    background: var(--card); padding: 20px; border-radius: 12px;
+    box-shadow: var(--shadow);
   }
   .back-btn {
-    padding: 8px 16px; background: #e8eaf6; color: #1a237e;
-    border: 1px solid #c5cae9; border-radius: 6px;
+    padding: 8px 16px; background: var(--slider-bg); color: var(--primary);
+    border: 1px solid var(--border); border-radius: 6px;
     cursor: pointer; font-size: 13px; font-weight: bold;
     margin-bottom: 15px;
   }
-  .back-btn:hover { background: #c5cae9; }
+  .back-btn:hover { background: var(--border); }
 
-  /* Controls shared */
   .controls {
     display: flex; flex-wrap: wrap; gap: 15px;
     align-items: center; justify-content: center; margin-bottom: 15px;
   }
   .controls label { font-weight: bold; }
   .controls input, .controls select {
-    padding: 6px 10px; border: 1px solid #ccc;
+    padding: 6px 10px; border: 1px solid var(--border);
     border-radius: 6px; font-size: 14px;
+    background: var(--card); color: var(--text);
   }
+  .controls input[type="number"] { width: 80px; }
   .controls button {
-    padding: 8px 18px; background: #1a237e; color: #fff;
+    padding: 8px 18px; background: var(--primary); color: #fff;
     border: none; border-radius: 6px; cursor: pointer; font-size: 14px;
   }
-  .controls button:hover { background: #3949ab; }
+  .controls button:hover { background: var(--primary-light); }
   .slider-row {
     display: flex; align-items: center; gap: 12px;
     justify-content: center; margin-bottom: 15px;
-    padding: 10px; background: #e8eaf6; border-radius: 8px;
+    padding: 10px; background: var(--slider-bg); border-radius: 8px;
     flex-wrap: wrap;
   }
   .slider-row input[type="range"] {
     width: min(420px, 100%); height: 6px; cursor: pointer;
-    accent-color: #1a237e; direction: ltr;
+    accent-color: var(--primary); direction: ltr;
   }
   .slider-row .val {
-    font-weight: bold; color: #1a237e; min-width: 60px;
+    font-weight: bold; color: var(--primary); min-width: 60px;
     text-align: center; font-size: 15px;
   }
   .slider-hint {
-    font-size: 12px; color: #666; text-align: center; margin-bottom: 12px;
+    font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 12px;
   }
   canvas {
-    display: block; margin: 0 auto; background: #fff;
-    border: 1px solid #ddd; border-radius: 8px;
+    display: block; margin: 0 auto; background: var(--canvas-bg);
+    border: 1px solid var(--border); border-radius: 8px;
     cursor: grab; width: 100%; aspect-ratio: 1000/560;
     touch-action: pan-y; direction: ltr;
+    transition: background 0.3s;
   }
   canvas:active { cursor: grabbing; }
   .result {
-    margin-top: 20px; padding: 15px; background: #e8eaf6;
+    margin-top: 20px; padding: 15px; background: var(--result-bg);
     border-radius: 8px; font-size: 15px; line-height: 1.8;
   }
-  .result b { color: #1a237e; }
+  .result b { color: var(--primary); }
   .case-info {
-    margin-top: 10px; padding: 10px; background: #fff8e1;
-    border-left: 4px solid #ffb300; border-radius: 4px;
+    margin-top: 10px; padding: 10px; background: var(--info-bg);
+    border-left: 4px solid var(--info-border); border-radius: 4px;
     font-size: 14px;
   }
-  body.rtl .case-info { border-left: none; border-right: 4px solid #ffb300; }
+  body.rtl .case-info { border-left: none; border-right: 4px solid var(--info-border); }
   .num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
   .legend {
     display: flex; flex-wrap: wrap; gap: 6px 20px;
@@ -135,6 +159,7 @@
     display: inline-block; width: 22px; height: 3px;
     vertical-align: middle; margin-inline-end: 6px;
   }
+  .custom-n { width: 80px; }
 </style>
 </head>
 <body>
@@ -142,7 +167,10 @@
 <!-- HEADER -->
 <div class="header">
   <h1 id="siteTitle">Optics Simulator</h1>
-  <button class="lang-btn" onclick="toggleLang()" id="langBtn">فارسی</button>
+  <div class="header-btns">
+    <button class="icon-btn" onclick="toggleDark()" id="darkBtn">🌙 Dark</button>
+    <button class="icon-btn" onclick="toggleLang()" id="langBtn">فارسی</button>
+  </div>
 </div>
 
 <!-- MENU -->
@@ -160,33 +188,30 @@
       <div class="title" id="t2Title">Thin Lenses (Convex &amp; Concave)</div>
       <div class="desc" id="t2Desc">Ray diagram with focal points and 5 cases</div>
     </div>
-    <div class="menu-card soon">
+    <div class="menu-card" onclick="openTopic('tir')">
       <div class="icon">💎</div>
       <div class="title" id="t3Title">Total Internal Reflection</div>
       <div class="desc" id="t3Desc">Critical angle &amp; optical fibers</div>
-      <div class="badge" id="soon1">Coming soon...</div>
     </div>
     <div class="menu-card soon">
-      <div class="icon">🌈</div>
-      <div class="title" id="t4Title">Dispersion &amp; Prisms</div>
-      <div class="desc" id="t4Desc">Light dispersion by a glass prism</div>
-      <div class="badge" id="soon2">Coming soon...</div>
+      <div class="icon">✨</div>
+      <div class="title" id="t4Title">More topics</div>
+      <div class="desc" id="t4Desc">More topics will be added later</div>
+      <div class="badge" id="soon1">Coming soon...</div>
     </div>
   </div>
 </div>
 
-<!-- ==================== MIRROR SCREEN ==================== -->
+<!-- ==================== MIRROR ==================== -->
 <div id="mirrorScreen" class="screen">
   <div class="container">
     <button class="back-btn" onclick="goBack()" id="backBtn1">← Back to menu</button>
-
     <div class="controls">
       <label for="mirrorType" id="lblMirror">Mirror type:</label>
       <select id="mirrorType">
         <option value="concave" id="optConcave">Concave</option>
         <option value="convex" id="optConvex">Convex</option>
       </select>
-
       <label for="caseSelect" id="lblCase">Object position:</label>
       <select id="caseSelect" onchange="applyCase()">
         <option value="between_mirror_f" id="case1">Between mirror and F</option>
@@ -196,35 +221,27 @@
         <option value="beyond_c" id="case5">Beyond C</option>
         <option value="manual" id="caseManual">Manual (custom do)</option>
       </select>
-
       <label for="R" id="lblR">Radius R:</label>
       <input id="R" type="number" value="100" min="10" step="1" onchange="onRChange()">
-
       <label for="ho" id="lblHo">Object height:</label>
       <input id="ho" type="number" value="30" min="1" step="1">
-
       <button onclick="drawMirror()" id="drawBtn">Draw</button>
     </div>
-
     <div class="slider-row">
       <label for="doSlider" id="lblDoSlider">Object distance:</label>
-      <input id="doSlider" type="range" min="5" max="300" value="75" step="1"
-             oninput="onSliderChange()">
+      <input id="doSlider" type="range" min="5" max="300" value="75" step="1" oninput="onSliderChange()">
       <span class="val" id="doVal">75</span>
     </div>
     <div class="slider-hint" id="sliderHint"></div>
-
     <canvas id="canvasMirror" width="1000" height="560"></canvas>
-
     <div class="result" id="resultMirror"></div>
   </div>
 </div>
 
-<!-- ==================== LENS SCREEN ==================== -->
+<!-- ==================== LENS ==================== -->
 <div id="lensScreen" class="screen">
   <div class="container">
     <button class="back-btn" onclick="goBack()" id="backBtn2">← Back to menu</button>
-
     <div class="controls">
       <span><label for="lensType" id="lblLens">Lens type:</label>
         <select id="lensType">
@@ -245,36 +262,109 @@
       <span><label for="lensHo" id="lblLensHo">Object height:</label>
         <input id="lensHo" type="number" value="30" min="1" max="200" step="1"></span>
     </div>
-
     <div class="slider-row">
       <label for="lensDo" id="lblLensDo">Object distance:</label>
       <input id="lensDo" type="range" min="5" max="200" value="75" step="1">
       <span class="val" id="lensDoVal">75</span>
     </div>
     <div class="slider-hint" id="lensHint"></div>
-
     <canvas id="canvasLens" width="1000" height="560"></canvas>
-
     <div class="legend">
       <span><i style="background:darkorange"></i><span id="lrg1"></span></span>
       <span><i style="background:purple"></i><span id="lrg2"></span></span>
       <span><i style="background:crimson"></i><span id="lrg3"></span></span>
     </div>
-
     <div class="result" id="resultLens"></div>
+  </div>
+</div>
+
+<!-- ==================== TIR ==================== -->
+<div id="tirScreen" class="screen">
+  <div class="container">
+    <button class="back-btn" onclick="goBack()" id="backBtn3">← Back to menu</button>
+
+    <div class="controls">
+      <span><label for="tirMed1" id="lblTirMed1">Medium 1 (incident):</label>
+        <select id="tirMed1" onchange="onMediumChange()">
+          <option value="air">Air</option>
+          <option value="water">Water</option>
+          <option value="glass" selected>Glass</option>
+          <option value="germanium">Germanium</option>
+          <option value="custom">Custom…</option>
+        </select>
+        <input id="tirN1" class="custom-n" type="number" value="1.50" min="1.001" max="5" step="0.01" style="display:none" oninput="drawTir()">
+      </span>
+
+      <span><label for="tirMed2" id="lblTirMed2">Medium 2 (other):</label>
+        <select id="tirMed2" onchange="onMediumChange()">
+          <option value="air" selected>Air</option>
+          <option value="water">Water</option>
+          <option value="glass">Glass</option>
+          <option value="germanium">Germanium</option>
+          <option value="custom">Custom…</option>
+        </select>
+        <input id="tirN2" class="custom-n" type="number" value="1.00" min="1.001" max="5" step="0.01" style="display:none" oninput="drawTir()">
+      </span>
+    </div>
+
+    <div class="slider-row">
+      <label for="tirAngle" id="lblTirAngle">Incidence angle θ₁:</label>
+      <input id="tirAngle" type="range" min="0" max="89" value="30" step="1">
+      <span class="val" id="tirAngleVal">30°</span>
+    </div>
+    <div class="slider-hint" id="tirHint"></div>
+
+    <canvas id="canvasTir" width="1000" height="560"></canvas>
+
+    <div class="legend">
+      <span><i style="background:#e53935"></i><span id="tirLegInc"></span></span>
+      <span><i style="background:#1e88e5"></i><span id="tirLegRef"></span></span>
+      <span><i style="background:#43a047"></i><span id="tirLegRefr"></span></span>
+    </div>
+
+    <div class="result" id="resultTir"></div>
   </div>
 </div>
 
 <script>
 // ============================================================
-// SHARED
+// THEME
+// ============================================================
+let isDark = false;
+try { isDark = localStorage.getItem('optics-theme') === 'dark'; } catch(e) {}
+
+function applyTheme() {
+  document.documentElement.classList.toggle('dark', isDark);
+  document.body.classList.toggle('dark', isDark);
+  updateDarkButton();
+  try { localStorage.setItem('optics-theme', isDark ? 'dark' : 'light'); } catch(e) {}
+  if (document.getElementById('mirrorScreen').classList.contains('active')) drawMirror();
+  if (document.getElementById('lensScreen').classList.contains('active')) drawLens();
+  if (document.getElementById('tirScreen').classList.contains('active')) drawTir();
+}
+function toggleDark() { isDark = !isDark; applyTheme(); }
+function updateDarkButton() {
+  const btn = document.getElementById('darkBtn');
+  if (btn) btn.textContent = t(isDark ? 'lightBtn' : 'darkBtn');
+}
+function C(light, dark) { return isDark ? dark : light; }
+
+// ============================================================
+// LANGUAGE
 // ============================================================
 let currentLang = 'en';
-
 function setDocumentLang(l) {
   const isFa = l === 'fa';
   document.body.classList.toggle('rtl', isFa);
   document.documentElement.lang = isFa ? 'fa' : 'en';
+}
+function toggleLang() {
+  currentLang = (currentLang === 'en') ? 'fa' : 'en';
+  setDocumentLang(currentLang);
+  applyAllTranslations();
+  if (document.getElementById('mirrorScreen').classList.contains('active')) drawMirror();
+  if (document.getElementById('lensScreen').classList.contains('active')) drawLens();
+  if (document.getElementById('tirScreen').classList.contains('active')) drawTir();
 }
 
 // ============================================================
@@ -287,131 +377,146 @@ function openTopic(id) {
     setTimeout(() => onRChange(), 50);
   } else if (id === 'lens') {
     document.getElementById('lensScreen').classList.add('active');
-    setTimeout(() => { applyLensTranslations(); applyLensCase(); }, 50);
+    setTimeout(() => applyLensCase(), 50);
+  } else if (id === 'tir') {
+    document.getElementById('tirScreen').classList.add('active');
+    setTimeout(() => drawTir(), 50);
   }
 }
 function goBack() {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('menuScreen').classList.add('active');
 }
-function toggleLang() {
-  currentLang = (currentLang === 'en') ? 'fa' : 'en';
-  setDocumentLang(currentLang);
-  applyAllTranslations();
-  // redraw whichever active
-  if (document.getElementById('mirrorScreen').classList.contains('active')) {
-    drawMirror();
-  }
-  if (document.getElementById('lensScreen').classList.contains('active')) {
-    drawLens();
-  }
-}
 
 // ============================================================
-// TRANSLATIONS (menu + mirror + lens)
+// TRANSLATIONS
 // ============================================================
 const T = {
   en: {
     siteTitle: "Optics Simulator", langBtn: "فارسی",
-    menuTitle: "Welcome to the Optics Lab",
-    menuSub: "Choose a topic to start",
-    t1Title: "Object in Concave & Convex Mirror",
-    t1Desc: "Interactive ray diagram with 5 standard cases",
-    t2Title: "Thin Lenses (Convex & Concave)",
-    t2Desc: "Ray diagram with focal points and 5 cases",
-    t3Title: "Total Internal Reflection",
-    t3Desc: "Critical angle & optical fibers",
-    t4Title: "Dispersion & Prisms",
-    t4Desc: "Light dispersion by a glass prism",
-    soon: "Coming soon...",
-    backBtn: "← Back to menu",
+    darkBtn: "🌙 Dark", lightBtn: "☀️ Light",
+    menuTitle: "Welcome to the Optics Lab", menuSub: "Choose a topic to start",
+    t1Title: "Object in Concave & Convex Mirror", t1Desc: "Interactive ray diagram with 5 standard cases",
+    t2Title: "Thin Lenses (Convex & Concave)", t2Desc: "Ray diagram with focal points and 5 cases",
+    t3Title: "Total Internal Reflection", t3Desc: "Critical angle & optical fibers",
+    t4Title: "More topics", t4Desc: "More topics will be added later",
+    soon: "Coming soon...", backBtn: "← Back to menu",
 
-    /* Mirror */
     lblMirror: "Mirror type:", optConcave: "Concave", optConvex: "Convex",
     lblCase: "Object position:",
     case1: "Between mirror and F", case2: "At F", case3: "Between F and C",
     case4: "At C", case5: "Beyond C", caseManual: "Manual (custom do)",
-    lblR: "Radius R:", lblHo: "Object height:",
-    lblDoSlider: "Object distance:",
+    lblR: "Radius R:", lblHo: "Object height:", lblDoSlider: "Object distance:",
     sliderHint: "Use mouse drag or ← → keys to move the object. You can also drag the object directly on the canvas!",
-    drawBtn: "Draw",
-    axis: "Principal axis",
-    pointP: "P", pointF: "F", pointC: "C",
-    object: "Object",
+    drawBtn: "Draw", axis: "Principal axis",
+    pointP: "P", pointF: "F", pointC: "C", object: "Object",
     imageReal: "Image (real)", imageVirtual: "Image (virtual)",
     real: "real", virtual: "virtual",
-    results: "Results",
-    di: "Image distance (di)", m: "Magnification (m)",
+    results: "Results", di: "Image distance (di)", m: "Magnification (m)",
     ih: "Image height", type: "Image type",
     infoAtF: "At F: reflected rays are parallel, so no finite image (di = ∞).",
 
-    /* Lens */
     lblLens: "Lens type:", optLensConvex: "Convex (converging)", optLensConcave: "Concave (diverging)",
     lblLensCase: "Object position:",
     lc1: "Between lens and F", lc2: "At F", lc3: "Between F and 2F",
     lc4: "At 2F", lc5: "Beyond 2F", lcManual: "Manual",
-    lblLensF: "Focal length f:", lblLensHo: "Object height:",
-    lblLensDo: "Object distance:",
+    lblLensF: "Focal length f:", lblLensHo: "Object height:", lblLensDo: "Object distance:",
     lensHint: "Drag the tip of the object on the diagram, or use the slider and ← → keys (Shift moves by 10).",
     lrg1: "Parallel ray", lrg2: "Ray through optical center", lrg3: "Focal ray (leaves parallel)",
-    lensResults: "Results",
-    ldi: "Image distance (di)", lm: "Magnification (m)", lih: "Image height",
+    lensResults: "Results", ldi: "Image distance (di)", lm: "Magnification (m)", lih: "Image height",
     ltype: "Image", lupright: "upright", linverted: "inverted",
     lbigger: "magnified", lsmaller: "diminished", lsame: "same size",
     linf: "Object at F: the outgoing rays are parallel, so the image is at infinity.",
     loff: "The image is outside the diagram.",
-    lsign: "Sign convention: f is positive for convex, negative for concave. Positive di means a real image (far side); negative di means virtual (object side). Negative m means inverted."
+    lsign: "Sign convention: f is positive for convex, negative for concave. Positive di means a real image (far side); negative di means virtual (object side). Negative m means inverted.",
+
+    /* TIR */
+    lblTirMed1: "Medium 1 (incident):",
+    lblTirMed2: "Medium 2 (other):",
+    medAir: "Air (n=1.00)",
+    medWater: "Water (n=1.33)",
+    medGlass: "Glass (n=1.50)",
+    medGermanium: "Germanium (n=4.00)",
+    medCustom: "Custom…",
+    lblTirAngle: "Incidence angle θ₁:",
+    tirHint: "Drag the slider or ← → keys. Medium 1 is the incident medium.",
+    tirLegInc: "Incident ray", tirLegRef: "Reflected ray", tirLegRefr: "Refracted ray",
+    tirResults: "Results",
+    tirTheta1: "Incidence angle (θ₁)",
+    tirTheta2: "Refraction angle (θ₂)",
+    tirCritical: "Critical angle (θc)",
+    tirStatus: "Status",
+    tirNoTIR: "Refraction occurs (partial reflection)",
+    tirTIR: "Total internal reflection!",
+    tirTIRInfo: "The incidence angle is larger than the critical angle, so the light cannot exit. All the energy is reflected back into medium 1.",
+    tirFormula: "Critical angle: θc = arcsin(n₂ / n₁)",
+    tirIncidentLabel: "incident", tirReflectedLabel: "reflected", tirRefractedLabel: "refracted",
+    tirCriticalLabel: "θc",
+    tirNoTIRPossible: "No total internal reflection is possible here (n₁ ≤ n₂).",
+    tirAlwaysRefract: "Since n₁ ≤ n₂, light always refracts into medium 2; there is no critical angle."
   },
   fa: {
     siteTitle: "شبیه‌ساز اپتیک", langBtn: "English",
-    menuTitle: "به آزمایشگاه اپتیک خوش آمدید",
-    menuSub: "یک مبحث را برای شروع انتخاب کنید",
-    t1Title: "جسم در آینه مقعر و محدب",
-    t1Desc: "نمودار پرتو تعاملی با ۵ حالت استاندارد",
-    t2Title: "عدسی‌های نازک (محدب و مقعر)",
-    t2Desc: "نمودار پرتو با کانون‌ها و ۵ حالت",
-    t3Title: "بازتاب کلی داخلی",
-    t3Desc: "زاویه بحرانی و فیبر نوری",
-    t4Title: "پاشندگی و منشور",
-    t4Desc: "پاشندگی نور در منشور شیشه‌ای",
-    soon: "به زودی...",
-    backBtn: "→ بازگشت به منو",
+    darkBtn: "🌙 تیره", lightBtn: "☀️ روشن",
+    menuTitle: "به آزمایشگاه اپتیک خوش آمدید", menuSub: "یک مبحث را برای شروع انتخاب کنید",
+    t1Title: "جسم در آینه مقعر و محدب", t1Desc: "نمودار پرتو تعاملی با ۵ حالت استاندارد",
+    t2Title: "عدسی‌های نازک (محدب و مقعر)", t2Desc: "نمودار پرتو با کانون‌ها و ۵ حالت",
+    t3Title: "بازتاب کلی داخلی", t3Desc: "زاویه بحرانی و فیبر نوری",
+    t4Title: "مباحث بیشتر", t4Desc: "مباحث بیشتری بعداً اضافه خواهد شد",
+    soon: "به زودی...", backBtn: "→ بازگشت به منو",
 
-    /* Mirror */
     lblMirror: "نوع آینه:", optConcave: "مقعر", optConvex: "محدب",
     lblCase: "موقعیت جسم:",
     case1: "بین آینه و کانون", case2: "روی کانون", case3: "بین کانون و مرکز انحنا",
     case4: "روی مرکز انحنا", case5: "بعد از مرکز انحنا", caseManual: "دستی (do دلخواه)",
-    lblR: "شعاع انحنا R:", lblHo: "ارتفاع جسم:",
-    lblDoSlider: "فاصله جسم:",
+    lblR: "شعاع انحنا R:", lblHo: "ارتفاع جسم:", lblDoSlider: "فاصله جسم:",
     sliderHint: "با موس بکش یا با کلیدهای ← → جسم را حرکت بده. می‌توانی جسم را مستقیم روی نمودار هم بکشی!",
-    drawBtn: "رسم",
-    axis: "محور اصلی",
-    pointP: "P", pointF: "F", pointC: "C",
-    object: "جسم",
+    drawBtn: "رسم", axis: "محور اصلی",
+    pointP: "P", pointF: "F", pointC: "C", object: "جسم",
     imageReal: "تصویر (حقیقی)", imageVirtual: "تصویر (مجازی)",
     real: "حقیقی", virtual: "مجازی",
-    results: "نتایج",
-    di: "فاصله تصویر (di)", m: "بزرگنمایی (m)",
+    results: "نتایج", di: "فاصله تصویر (di)", m: "بزرگنمایی (m)",
     ih: "ارتفاع تصویر", type: "نوع تصویر",
     infoAtF: "روی کانون: پرتوهای بازتابی موازی می‌شوند؛ تصویر در بی‌نهایت (di = ∞).",
 
-    /* Lens */
     lblLens: "نوع عدسی:", optLensConvex: "محدب (همگرا)", optLensConcave: "مقعر (واگرا)",
     lblLensCase: "موقعیت جسم:",
     lc1: "بین عدسی و کانون", lc2: "روی کانون", lc3: "بین F و 2F",
     lc4: "روی 2F", lc5: "دورتر از 2F", lcManual: "دستی",
-    lblLensF: "فاصلهٔ کانونی f:", lblLensHo: "ارتفاع جسم:",
-    lblLensDo: "فاصلهٔ جسم:",
+    lblLensF: "فاصلهٔ کانونی f:", lblLensHo: "ارتفاع جسم:", lblLensDo: "فاصلهٔ جسم:",
     lensHint: "نوک جسم را روی نمودار بکش، یا از نوار لغزنده و کلیدهای ← → استفاده کن (با Shift ده‌تا ده‌تا).",
     lrg1: "پرتو موازی محور", lrg2: "پرتو گذرنده از مرکز نوری", lrg3: "پرتو کانونی (موازی خارج می‌شود)",
-    lensResults: "نتایج",
-    ldi: "فاصلهٔ تصویر (di)", lm: "بزرگنمایی (m)", lih: "ارتفاع تصویر",
+    lensResults: "نتایج", ldi: "فاصلهٔ تصویر (di)", lm: "بزرگنمایی (m)", lih: "ارتفاع تصویر",
     ltype: "ویژگی تصویر", lupright: "مستقیم", linverted: "وارونه",
     lbigger: "بزرگ‌تر از جسم", lsmaller: "کوچک‌تر از جسم", lsame: "هم‌اندازهٔ جسم",
     linf: "جسم روی کانون است: پرتوهای خروجی موازی‌اند و تصویر در بی‌نهایت تشکیل می‌شود.",
     loff: "تصویر بیرون از محدودهٔ نمودار است.",
-    lsign: "قرارداد علامت: برای عدسی محدب f مثبت و برای مقعر منفی است؛ di مثبت یعنی تصویر حقیقی (آن‌سوی عدسی) و di منفی یعنی مجازی (سمت جسم). m منفی یعنی وارونه."
+    lsign: "قرارداد علامت: برای عدسی محدب f مثبت و برای مقعر منفی است؛ di مثبت یعنی تصویر حقیقی (آن‌سوی عدسی) و di منفی یعنی مجازی (سمت جسم). m منفی یعنی وارونه.",
+
+    /* TIR */
+    lblTirMed1: "محیط ۱ (تابشی):",
+    lblTirMed2: "محیط ۲ (دیگر):",
+    medAir: "هوا (n=1.00)",
+    medWater: "آب (n=1.33)",
+    medGlass: "شیشه (n=1.50)",
+    medGermanium: "ژرمانیوم (n=4.00)",
+    medCustom: "دستی…",
+    lblTirAngle: "زاویه تابش θ₁:",
+    tirHint: "اسلایدر را بکش یا از کلیدهای ← → استفاده کن. محیط ۱ همان محیط تابشی است.",
+    tirLegInc: "پرتو تابشی", tirLegRef: "پرتو بازتابی", tirLegRefr: "پرتو شکست",
+    tirResults: "نتایج",
+    tirTheta1: "زاویه تابش (θ₁)",
+    tirTheta2: "زاویه شکست (θ₂)",
+    tirCritical: "زاویه بحرانی (θc)",
+    tirStatus: "وضعیت",
+    tirNoTIR: "شکست رخ می‌دهد (بازتاب جزئی)",
+    tirTIR: "بازتاب کلی داخلی!",
+    tirTIRInfo: "زاویه تابش از زاویه بحرانی بیشتر است، پس نور نمی‌تواند خارج شود. تمام انرژی به محیط ۱ برمی‌گردد.",
+    tirFormula: "زاویه بحرانی: θc = arcsin(n₂ / n₁)",
+    tirIncidentLabel: "تابشی", tirReflectedLabel: "بازتابی", tirRefractedLabel: "شکست",
+    tirCriticalLabel: "θc",
+    tirNoTIRPossible: "در این حالت بازتاب کلی داخلی ممکن نیست (n₁ ≤ n₂).",
+    tirAlwaysRefract: "چون n₁ ≤ n₂ است، نور همیشه به محیط ۲ می‌شکند؛ زاویه بحرانی وجود ندارد."
   }
 };
 function t(k) { return T[currentLang][k]; }
@@ -420,35 +525,41 @@ function applyAllTranslations() {
   const map = {
     siteTitle: 'siteTitle', langBtn: 'langBtn',
     menuTitle: 'menuTitle', menuSub: 'menuSub',
-    t1Title: 't1Title', t1Desc: 't1Desc',
-    t2Title: 't2Title', t2Desc: 't2Desc',
-    t3Title: 't3Title', t3Desc: 't3Desc',
-    t4Title: 't4Title', t4Desc: 't4Desc',
-    soon1: 'soon', soon2: 'soon',
-    backBtn1: 'backBtn', backBtn2: 'backBtn',
-
+    t1Title: 't1Title', t1Desc: 't1Desc', t2Title: 't2Title', t2Desc: 't2Desc',
+    t3Title: 't3Title', t3Desc: 't3Desc', t4Title: 't4Title', t4Desc: 't4Desc',
+    soon1: 'soon',
+    backBtn1: 'backBtn', backBtn2: 'backBtn', backBtn3: 'backBtn',
     lblMirror: 'lblMirror', optConcave: 'optConcave', optConvex: 'optConvex',
     lblCase: 'lblCase', case1: 'case1', case2: 'case2', case3: 'case3',
     case4: 'case4', case5: 'case5', caseManual: 'caseManual',
     lblR: 'lblR', lblHo: 'lblHo', lblDoSlider: 'lblDoSlider',
     sliderHint: 'sliderHint', drawBtn: 'drawBtn',
-
     lblLens: 'lblLens', optLensConvex: 'optLensConvex', optLensConcave: 'optLensConcave',
     lblLensCase: 'lblLensCase',
     lc1: 'lc1', lc2: 'lc2', lc3: 'lc3', lc4: 'lc4', lc5: 'lc5', lcManual: 'lcManual',
     lblLensF: 'lblLensF', lblLensHo: 'lblLensHo', lblLensDo: 'lblLensDo',
-    lensHint: 'lensHint',
-    lrg1: 'lrg1', lrg2: 'lrg2', lrg3: 'lrg3'
+    lensHint: 'lensHint', lrg1: 'lrg1', lrg2: 'lrg2', lrg3: 'lrg3',
+    lblTirMed1: 'lblTirMed1', lblTirMed2: 'lblTirMed2',
+    lblTirAngle: 'lblTirAngle', tirHint: 'tirHint',
+    tirLegInc: 'tirLegInc', tirLegRef: 'tirLegRef', tirLegRefr: 'tirLegRefr'
   };
   for (const id in map) {
     const el = document.getElementById(id);
     if (el) el.textContent = t(map[id]);
   }
+  ['tirMed1','tirMed2'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    Array.from(sel.options).forEach(opt => {
+      const key = 'med' + opt.value.charAt(0).toUpperCase() + opt.value.slice(1);
+      if (t(key)) opt.textContent = t(key);
+    });
+  });
+  updateDarkButton();
 }
-function applyLensTranslations() { /* handled by applyAllTranslations */ }
 
 // ============================================================
-// MIRROR SIMULATOR (from previous version)
+// MIRROR
 // ============================================================
 function applyCase() {
   const R = parseFloat(document.getElementById('R').value);
@@ -514,8 +625,8 @@ function intersectMirror(x0, y0, x1, y1, Cx, R) {
   const dx = x1 - x0, dy = y1 - y0;
   const A = dx*dx + dy*dy;
   const B = 2 * (dx*(x0 - Cx) + dy*y0);
-  const C = (x0 - Cx)*(x0 - Cx) + y0*y0 - R*R;
-  const disc = B*B - 4*A*C;
+  const Cc = (x0 - Cx)*(x0 - Cx) + y0*y0 - R*R;
+  const disc = B*B - 4*A*Cc;
   if (disc < 0) return [0, y0];
   const sq = Math.sqrt(disc);
   const t1 = (-B + sq) / (2*A), t2 = (-B - sq) / (2*A);
@@ -534,7 +645,7 @@ function drawMirror() {
   autoWorldM(R, do_);
   ctxM.clearRect(0, 0, canvasMirror.width, canvasMirror.height);
 
-  ctxM.strokeStyle = '#eee'; ctxM.lineWidth = 1;
+  ctxM.strokeStyle = C('#eee', '#333'); ctxM.lineWidth = 1;
   const stepX = Math.max(50, Math.round((worldM.xmax - worldM.xmin) / 10 / 50) * 50);
   for (let x = Math.ceil(worldM.xmin/stepX)*stepX; x <= worldM.xmax; x += stepX) {
     const [px] = toPxM(x, 0);
@@ -545,7 +656,7 @@ function drawMirror() {
     ctxM.beginPath(); ctxM.moveTo(0, py); ctxM.lineTo(canvasMirror.width, py); ctxM.stroke();
   }
 
-  drawLineM(worldM.xmin, 0, worldM.xmax, 0, '#999', 1, [6,4]);
+  drawLineM(worldM.xmin, 0, worldM.xmax, 0, C('#999', '#666'), 1, [6,4]);
 
   const f = R / 2;
   let Cx, Fx, thetaStart, thetaEnd;
@@ -555,7 +666,7 @@ function drawMirror() {
     Cx = R; Fx = f; thetaStart = 150*Math.PI/180; thetaEnd = 210*Math.PI/180;
   }
 
-  ctxM.strokeStyle = 'navy'; ctxM.lineWidth = 3; ctxM.beginPath();
+  ctxM.strokeStyle = C('navy', '#64b5f6'); ctxM.lineWidth = 3; ctxM.beginPath();
   const N = 100;
   for (let i = 0; i <= N; i++) {
     const tt = thetaStart + (thetaEnd - thetaStart) * i / N;
@@ -565,19 +676,21 @@ function drawMirror() {
   }
   ctxM.stroke();
 
-  drawDotM(0, 0, 'black', 6); drawDotM(Fx, 0, 'red', 6); drawDotM(Cx, 0, 'green', 6);
-  drawTextM(t('pointP'), 0, -12, 'black');
+  drawDotM(0, 0, C('black', '#e0e0e0'), 6);
+  drawDotM(Fx, 0, 'red', 6);
+  drawDotM(Cx, 0, 'green', 6);
+  drawTextM(t('pointP'), 0, -12, C('black', '#e0e0e0'));
   drawTextM(t('pointF'), Fx, -15, 'red');
   drawTextM(t('pointC'), Cx, -15, 'green');
 
   const xObj = -do_, yObj = ho;
   currentXObjM = xObj;
-  drawLineM(xObj, 0, xObj, yObj, 'black', 3);
-  drawDotM(xObj, yObj, 'black', 4);
+  drawLineM(xObj, 0, xObj, yObj, C('black', '#e0e0e0'), 3);
+  drawDotM(xObj, yObj, C('black', '#e0e0e0'), 4);
   ctxM.save(); ctxM.strokeStyle = '#00bcd4'; ctxM.lineWidth = 2; ctxM.setLineDash([4,3]);
   const [hx, hy] = toPxM(xObj, yObj);
   ctxM.beginPath(); ctxM.arc(hx, hy, 12, 0, 2*Math.PI); ctxM.stroke(); ctxM.restore();
-  drawTextM(t('object'), xObj - 15, yObj + 10, 'black');
+  drawTextM(t('object'), xObj - 15, yObj + 10, C('black', '#e0e0e0'));
 
   const fm = (mirrorType === 'concave') ? R/2 : -R/2;
   const denom = (1/fm) - (1/do_);
@@ -625,7 +738,7 @@ function drawMirror() {
   } else {
     drawTextM("di = ∞", 0, worldM.ymin + 30, 'blue', 14);
   }
-  drawTextM(t('axis'), 0, worldM.ymin + 10, '#666', 12);
+  drawTextM(t('axis'), 0, worldM.ymin + 10, C('#666', '#aaa'), 12);
 
   const diText = isFinite(di) ? di.toFixed(2) : "∞";
   const mText  = isFinite(m)  ? m.toFixed(2)  : "∞";
@@ -642,7 +755,6 @@ function drawMirror() {
      ${extra}`;
 }
 
-// Mouse drag on mirror canvas
 let draggingM = false;
 canvasMirror.addEventListener('mousedown', (e) => {
   const rect = canvasMirror.getBoundingClientRect();
@@ -671,7 +783,6 @@ canvasMirror.addEventListener('mousemove', (e) => {
 canvasMirror.addEventListener('mouseup', () => { draggingM = false; canvasMirror.style.cursor = 'grab'; });
 canvasMirror.addEventListener('mouseleave', () => { draggingM = false; canvasMirror.style.cursor = 'grab'; });
 
-// Keyboard for mirror
 document.addEventListener('keydown', (e) => {
   if (!document.getElementById('mirrorScreen').classList.contains('active')) return;
   const slider = document.getElementById('doSlider');
@@ -681,19 +792,17 @@ document.addEventListener('keydown', (e) => {
     slider.value = Math.max(+slider.min, +slider.value - step);
     document.getElementById('doVal').textContent = slider.value;
     document.getElementById('caseSelect').value = 'manual';
-    drawMirror();
-    e.preventDefault();
+    drawMirror(); e.preventDefault();
   } else if (e.key === 'ArrowRight') {
     slider.value = Math.min(+slider.max, +slider.value + step);
     document.getElementById('doVal').textContent = slider.value;
     document.getElementById('caseSelect').value = 'manual';
-    drawMirror();
-    e.preventDefault();
+    drawMirror(); e.preventDefault();
   }
 });
 
 // ============================================================
-// LENS SIMULATOR (adapted from user's code)
+// LENS
 // ============================================================
 const canvasLens = document.getElementById('canvasLens');
 const ctxL = canvasLens.getContext('2d');
@@ -733,7 +842,7 @@ function textL(s, px, py, color='#222', size=16) {
   const half = ctxL.measureText(s).width / 2;
   const x = Math.min(lensW - half - 4, Math.max(half + 4, px));
   const y = Math.min(lensH - 8, Math.max(16, py));
-  ctxL.strokeStyle = '#fff'; ctxL.lineWidth = 4; ctxL.lineJoin = 'round';
+  ctxL.strokeStyle = C('#fff', '#1e1e1e'); ctxL.lineWidth = 4; ctxL.lineJoin = 'round';
   ctxL.strokeText(s, x, y); ctxL.fillText(s, x, y);
 }
 function arrowL(x, h, color) {
@@ -754,13 +863,9 @@ function drawLens() {
   const dpr = window.devicePixelRatio || 1;
   canvasLens.width = lensW * dpr; canvasLens.height = lensH * dpr;
   ctxL.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctxL.save(); ctxL.scale(lensW / canvasLens.width * dpr, lensH / canvasLens.height * dpr); // dummy
-  ctxL.restore();
 
-  // Principal axis
-  lineL(-lensView.x, 0, lensView.x, 0, '#999', 1, [6,4]);
+  lineL(-lensView.x, 0, lensView.x, 0, C('#999', '#666'), 1, [6,4]);
 
-  // Lens shape
   const reach = isFinite(hi) ? Math.abs(hi) * 1.12 : 0;
   const top = YL(Math.min(lensView.y * 0.93, Math.max(ho * 1.4, lensView.y * 0.65, reach)));
   const bot = lensH - top, cx = XL(0);
@@ -775,18 +880,16 @@ function drawLens() {
     ctxL.lineTo(cx - 16, bot);
     ctxL.quadraticCurveTo(cx + 2, lensH / 2, cx - 16, top);
   }
-  ctxL.fillStyle = 'rgba(3,169,244,.18)'; ctxL.fill();
-  ctxL.strokeStyle = 'navy'; ctxL.lineWidth = 2; ctxL.stroke();
-  lineL(0, -lensView.y, 0, lensView.y, 'rgba(26,35,126,.3)', 1, [3,4]);
+  ctxL.fillStyle = C('rgba(3,169,244,.18)', 'rgba(100,181,246,.25)'); ctxL.fill();
+  ctxL.strokeStyle = C('navy', '#64b5f6'); ctxL.lineWidth = 2; ctxL.stroke();
+  lineL(0, -lensView.y, 0, lensView.y, C('rgba(26,35,126,.3)', 'rgba(144,202,249,.3)'), 1, [3,4]);
 
-  // Focal points
-  [[-2*fa, '2F', 'green'], [-fa, 'F', 'red'], [0, 'O', 'black'],
+  [[-2*fa, '2F', 'green'], [-fa, 'F', 'red'], [0, 'O', C('black', '#e0e0e0')],
    [fa, "F'", 'red'], [2*fa, "2F'", 'green']].forEach(([x, n, c]) => {
     ctxL.fillStyle = c; ctxL.beginPath(); ctxL.arc(XL(x), lensH / 2, 5, 0, 7); ctxL.fill();
     textL(n, XL(x) + (x === 0 ? 12 : 0), lensH / 2 + 22, c);
   });
 
-  // Rays
   const rays = [
     { c: 'darkorange', y0: ho, s: -ho / f },
     { c: 'purple',     y0: 0,  s: -ho / d }
@@ -804,13 +907,11 @@ function drawLens() {
     else if (d < fa) lineL(-d, ho, -fa, 0, 'crimson', 1, [2,4]);
   }
 
-  // Object
-  arrowL(-d, ho, '#000');
+  arrowL(-d, ho, C('#000', '#e0e0e0'));
   ctxL.save(); ctxL.strokeStyle = '#00bcd4'; ctxL.lineWidth = 2; ctxL.setLineDash([4,3]);
   ctxL.beginPath(); ctxL.arc(XL(-d), YL(ho), 14, 0, 7); ctxL.stroke(); ctxL.restore();
-  textL(t('object'), XL(-d), YL(ho) - 22);
+  textL(t('object'), XL(-d), YL(ho) - 22, C('#222', '#e0e0e0'));
 
-  // Image
   let off = false;
   if (isFinite(di)) {
     off = Math.abs(di) > lensView.x || Math.abs(hi) > lensView.y;
@@ -822,9 +923,8 @@ function drawLens() {
             XL(di), YL(hi) + (hi >= 0 ? -12 : 24), 'blue');
     }
   }
-  textL(t('axis'), 60, lensH / 2 - 10, '#666', 13);
+  textL(t('axis'), 60, lensH / 2 - 10, C('#666', '#aaa'), 13);
 
-  // Result
   const n = v => isFinite(v) ? `<b class="num">${v.toFixed(2)}</b>` : '<b>∞</b>';
   const am = Math.abs(m);
   const desc = !isFinite(di) ? '—' : [
@@ -866,7 +966,6 @@ lensSlider.oninput = () => lensManual(+lensSlider.value);
 lensSlider.onpointerdown = () => { lensSliding = true; };
 addEventListener('pointerup', () => { if (lensSliding) { lensSliding = false; drawLens(); } });
 
-// Drag object on lens canvas
 function lensPointer(e) {
   const r = canvasLens.getBoundingClientRect();
   return [(e.clientX - r.left) * lensW / r.width, (e.clientY - r.top) * lensH / r.height];
@@ -890,7 +989,6 @@ canvasLens.onpointerup = canvasLens.onpointercancel = () => {
   lensDragging = false; canvasLens.style.cursor = 'grab'; drawLens();
 };
 
-// Keyboard for lens
 document.addEventListener('keydown', (e) => {
   if (!document.getElementById('lensScreen').classList.contains('active')) return;
   if (/INPUT|SELECT/.test(document.activeElement.tagName)) return;
@@ -901,13 +999,253 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ============================================================
+// TIR — no direction, medium 1 & 2 with custom option
+// ============================================================
+const canvasTir = document.getElementById('canvasTir');
+const ctxT = canvasTir.getContext('2d');
+const tirW = 1000, tirH = 560;
+const tirSlider = document.getElementById('tirAngle');
+
+const MEDIA = {
+  air:       { n: 1.00, colorLight: 'rgba(200,230,255,0.35)', colorDark: 'rgba(30,60,90,0.35)' },
+  water:     { n: 1.33, colorLight: 'rgba(120,190,255,0.35)', colorDark: 'rgba(20,80,160,0.40)' },
+  glass:     { n: 1.50, colorLight: 'rgba(140,200,220,0.45)', colorDark: 'rgba(40,100,140,0.45)' },
+  germanium: { n: 4.00, colorLight: 'rgba(110,110,130,0.55)', colorDark: 'rgba(50,50,70,0.65)' }
+};
+
+function getMediumN(id, customInputId) {
+  if (id === 'custom') {
+    const v = parseFloat(document.getElementById(customInputId).value);
+    return Math.max(1.001, Math.min(5, isNaN(v) ? 1.5 : v));
+  }
+  return (MEDIA[id] || MEDIA.air).n;
+}
+function getMediumColors(id) {
+  if (id === 'custom') return { colorLight: 'rgba(180,180,220,0.35)', colorDark: 'rgba(40,40,80,0.5)' };
+  return MEDIA[id] || MEDIA.air;
+}
+function getMediumLabel(id, n) {
+  if (id === 'custom') return `${t('medCustom').replace('…','')} n=${n.toFixed(2)}`;
+  const key = 'med' + id.charAt(0).toUpperCase() + id.slice(1);
+  return t(key);
+}
+
+function onMediumChange() {
+  const id1 = document.getElementById('tirMed1').value;
+  const id2 = document.getElementById('tirMed2').value;
+  document.getElementById('tirN1').style.display = (id1 === 'custom') ? 'inline-block' : 'none';
+  document.getElementById('tirN2').style.display = (id2 === 'custom') ? 'inline-block' : 'none';
+  drawTir();
+}
+
+function drawTir() {
+  const id1 = document.getElementById('tirMed1').value;
+  const id2 = document.getElementById('tirMed2').value;
+  const n1 = getMediumN(id1, 'tirN1');
+  const n2 = getMediumN(id2, 'tirN2');
+  const c1 = getMediumColors(id1);
+  const c2 = getMediumColors(id2);
+
+  // Always: medium 1 (incident) on bottom, medium 2 on top
+  const nInc = n1;
+  const nTra = n2;
+
+  const theta1_deg = +tirSlider.value;
+  const theta1 = theta1_deg * Math.PI / 180;
+
+  const canTIR = nInc > nTra;
+  const thetaC = canTIR ? Math.asin(nTra / nInc) : null;
+  const thetaC_deg = canTIR ? thetaC * 180 / Math.PI : null;
+
+  const sin2 = (nInc / nTra) * Math.sin(theta1);
+  const tir = canTIR && sin2 >= 1;
+  const theta2 = tir ? null : Math.asin(sin2);
+
+  const dpr = window.devicePixelRatio || 1;
+  canvasTir.width = tirW * dpr; canvasTir.height = tirH * dpr;
+  ctxT.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = tirW, H = tirH;
+  const yMid = H * 0.5;
+  const xMid = W * 0.5;
+
+  ctxT.fillStyle = C('#fff', '#1e1e1e');
+  ctxT.fillRect(0, 0, W, H);
+
+  // top medium (medium 2)
+  ctxT.fillStyle = C(c2.colorLight, c2.colorDark);
+  ctxT.fillRect(0, 0, W, yMid);
+  // bottom medium (medium 1 = incident)
+  ctxT.fillStyle = C(c1.colorLight, c1.colorDark);
+  ctxT.fillRect(0, yMid, W, H - yMid);
+
+  ctxT.save();
+  ctxT.strokeStyle = C('#333', '#ccc');
+  ctxT.lineWidth = 2;
+  ctxT.beginPath(); ctxT.moveTo(0, yMid); ctxT.lineTo(W, yMid); ctxT.stroke();
+  ctxT.restore();
+
+  ctxT.save();
+  ctxT.strokeStyle = C('#666', '#aaa');
+  ctxT.lineWidth = 1.5;
+  ctxT.setLineDash([6, 4]);
+  ctxT.beginPath(); ctxT.moveTo(xMid, 0); ctxT.lineTo(xMid, H); ctxT.stroke();
+  ctxT.restore();
+
+  // labels
+  ctxT.font = '14px Arial, Tahoma';
+  ctxT.textAlign = 'left';
+  ctxT.fillStyle = C('#0d47a1', '#64b5f6');
+  ctxT.fillText(getMediumLabel(id2, n2), 16, 26);
+  ctxT.fillStyle = C('#1565c0', '#90caf9');
+  ctxT.fillText(getMediumLabel(id1, n1) + '  (incident)', 16, H - 16);
+
+  // Critical angle guide
+  if (canTIR) {
+    const L = 260;
+    const dx = Math.sin(thetaC) * L;
+    const dy = -Math.cos(thetaC) * L;
+    ctxT.save();
+    ctxT.strokeStyle = 'rgba(229,57,53,0.7)';
+    ctxT.lineWidth = 1.5;
+    ctxT.setLineDash([4, 4]);
+    ctxT.beginPath(); ctxT.moveTo(xMid, yMid); ctxT.lineTo(xMid + dx, yMid + dy); ctxT.stroke();
+    ctxT.restore();
+    ctxT.fillStyle = C('#c62828', '#ef9a9a');
+    ctxT.font = '12px Arial, Tahoma';
+    ctxT.fillText(t('tirCriticalLabel') + ' = ' + thetaC_deg.toFixed(1) + '°',
+                  xMid + dx * 0.75, yMid + dy * 0.75);
+  }
+
+  // incident ray
+  const L_ray = 300;
+  const dxI = Math.sin(theta1), dyI = -Math.cos(theta1);
+  const startX = xMid - dxI * L_ray;
+  const startY = yMid - dyI * L_ray;
+  drawTirRay(startX, startY, xMid, yMid, C('#e53935', '#ef5350'), 3);
+
+  // reflected
+  {
+    const rx = xMid + Math.sin(theta1) * L_ray;
+    const ry = yMid + Math.cos(theta1) * L_ray;
+    ctxT.save();
+    ctxT.globalAlpha = tir ? 1 : 0.35;
+    drawTirRay(xMid, yMid, rx, ry, C('#1e88e5', '#42a5f5'), tir ? 3 : 2);
+    ctxT.restore();
+  }
+
+  // refracted
+  if (!tir) {
+    const L2 = 300;
+    const dxR = Math.sin(theta2), dyR = -Math.cos(theta2);
+    drawTirRay(xMid, yMid, xMid + dxR * L2, yMid + dyR * L2,
+               C('#43a047', '#81c784'), 3);
+  }
+
+  // arrowheads
+  {
+    const mx = startX + (xMid - startX) * 0.5;
+    const my = startY + (yMid - startY) * 0.5;
+    drawArrowHead(mx, my, dxI, dyI, C('#e53935', '#ef5350'));
+  }
+  {
+    const rdx = Math.sin(theta1), rdy = Math.cos(theta1);
+    drawArrowHead(xMid + rdx * 150, yMid + rdy * 150, rdx, rdy, C('#1e88e5', '#42a5f5'));
+  }
+  if (!tir) {
+    const rdx = Math.sin(theta2), rdy = -Math.cos(theta2);
+    drawArrowHead(xMid + rdx * 150, yMid + rdy * 150, rdx, rdy, C('#43a047', '#81c784'));
+  }
+
+  // labels
+  ctxT.font = '13px Arial, Tahoma';
+  ctxT.fillStyle = C('#c62828', '#ef9a9a');
+  ctxT.textAlign = 'right';
+  ctxT.fillText(t('tirIncidentLabel'),
+                startX + (xMid - startX) * 0.3 - 8,
+                startY + (yMid - startY) * 0.3 - 8);
+  ctxT.fillStyle = C('#1565c0', '#90caf9');
+  ctxT.textAlign = 'left';
+  ctxT.fillText(t('tirReflectedLabel'),
+                xMid + Math.sin(theta1) * 120 + 8,
+                yMid + Math.cos(theta1) * 120);
+  if (!tir) {
+    ctxT.fillStyle = C('#2e7d32', '#a5d6a7');
+    ctxT.fillText(t('tirRefractedLabel'),
+                  xMid + Math.sin(theta2) * 120 + 8,
+                  yMid - Math.cos(theta2) * 120);
+  }
+
+  document.getElementById('tirAngleVal').textContent = theta1_deg + '°';
+  const theta2Text = tir ? '—' : (theta2 * 180 / Math.PI).toFixed(2) + '°';
+  const statusKey = tir ? 'tirTIR' : 'tirNoTIR';
+  const statusText = t(statusKey);
+
+  let extra = '';
+  if (canTIR) {
+    extra += `<div class="case-info">${t('tirFormula')}</div>`;
+    if (tir) extra += `<div class="case-info">${t('tirTIRInfo')}</div>`;
+  } else {
+    extra += `<div class="case-info">${t('tirNoTIRPossible')}</div>`;
+    extra += `<div class="case-info">${t('tirAlwaysRefract')}</div>`;
+  }
+
+  document.getElementById('resultTir').innerHTML =
+    `<b>${t('tirResults')}</b><br>
+     ${t('tirTheta1')}: <b class="num">${theta1_deg.toFixed(1)}°</b><br>
+     ${t('tirTheta2')}: <b class="num">${theta2Text}</b><br>
+     ${t('tirCritical')}: <b class="num">${canTIR ? thetaC_deg.toFixed(2) + '°' : '—'}</b><br>
+     ${t('tirStatus')}: <b>${statusText}</b>
+     ${extra}`;
+}
+
+function drawTirRay(x1, y1, x2, y2, color, width) {
+  ctxT.save();
+  ctxT.strokeStyle = color;
+  ctxT.lineWidth = width;
+  ctxT.lineCap = 'round';
+  ctxT.beginPath();
+  ctxT.moveTo(x1, y1);
+  ctxT.lineTo(x2, y2);
+  ctxT.stroke();
+  ctxT.restore();
+}
+function drawArrowHead(x, y, dx, dy, color) {
+  const len = Math.hypot(dx, dy) || 1;
+  dx /= len; dy /= len;
+  const size = 12;
+  const px = -dy, py = dx;
+  ctxT.save();
+  ctxT.fillStyle = color;
+  ctxT.beginPath();
+  ctxT.moveTo(x + dx * size, y + dy * size);
+  ctxT.lineTo(x - dx * size * 0.5 + px * size * 0.5,
+              y - dy * size * 0.5 + py * size * 0.5);
+  ctxT.lineTo(x - dx * size * 0.5 - px * size * 0.5,
+              y - dy * size * 0.5 - py * size * 0.5);
+  ctxT.closePath();
+  ctxT.fill();
+  ctxT.restore();
+}
+
+tirSlider.oninput = drawTir;
+
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('tirScreen').classList.contains('active')) return;
+  if (/INPUT|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const step = e.shiftKey ? 5 : 1;
+  if (e.key === 'ArrowLeft') tirSlider.value = Math.max(+tirSlider.min, +tirSlider.value - step);
+  else tirSlider.value = Math.min(+tirSlider.max, +tirSlider.value + step);
+  drawTir(); e.preventDefault();
+});
+
+// ============================================================
 // INITIAL
 // ============================================================
 applyAllTranslations();
 setDocumentLang(currentLang);
-// ensure canvases ready
-canvasMirror.width = 1000; canvasMirror.height = 560;
-canvasLens.width = 1000; canvasLens.height = 560;
+applyTheme();
+onMediumChange();
 </script>
 </body>
 </html>
