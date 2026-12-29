@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Optics Simulator</title>
+<title>Optics & Physics Simulator</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <style>
   :root {
     --bg1: #e8eaf6; --bg2: #f5f7fa; --card: #fff; --text: #222;
@@ -131,14 +133,24 @@
   .slider-hint {
     font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 12px;
   }
-  canvas {
+
+  canvas:not(#threeCanvas) {
     display: block; margin: 0 auto; background: var(--canvas-bg);
     border: 1px solid var(--border); border-radius: 8px;
     cursor: grab; width: 100%; aspect-ratio: 1000/560;
     touch-action: pan-y; direction: ltr;
     transition: background 0.3s;
   }
-  canvas:active { cursor: grabbing; }
+  canvas:not(#threeCanvas):active { cursor: grabbing; }
+
+  #threeCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    background: radial-gradient(ellipse at center, #1c3656, #07101e 75%);
+  }
+
   .result {
     margin-top: 20px; padding: 15px; background: var(--result-bg);
     border-radius: 8px; font-size: 15px; line-height: 1.8;
@@ -159,14 +171,64 @@
     display: inline-block; width: 22px; height: 3px;
     vertical-align: middle; margin-inline-end: 6px;
   }
-  .custom-n { width: 80px; }
+
+  .coulomb-controls {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px; margin-bottom: 15px;
+  }
+  .coulomb-control {
+    background: var(--slider-bg); padding: 15px; border-radius: 13px;
+  }
+  .coulomb-control label {
+    display: block; font-weight: bold; margin-bottom: 8px;
+  }
+  .coulomb-control input[type=range] {
+    width: 100%; accent-color: var(--primary);
+  }
+  .coulomb-control .val {
+    color: var(--primary); font-size: 18px; font-weight: bold; text-align: center;
+  }
+  .coulomb-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px; margin-bottom: 15px;
+  }
+  .coulomb-stat {
+    background: var(--slider-bg); border-radius: 12px; padding: 14px; text-align: center;
+  }
+  .coulomb-stat small { display: block; color: var(--text-muted); }
+  .coulomb-stat strong {
+    font-size: 20px; color: var(--primary);
+    direction: ltr; display: block;
+  }
+  .coulomb-formula {
+    direction: ltr; text-align: center; background: var(--result-bg);
+    border: 1px solid var(--border); border-radius: 13px;
+    padding: 16px; margin: 12px 0; font-size: clamp(18px, 3vw, 24px);
+    color: var(--primary); overflow-wrap: anywhere;
+  }
+  .coulomb-steps {
+    direction: ltr; text-align: left; background: var(--result-bg);
+    border-radius: 12px; padding: 15px; overflow-wrap: anywhere;
+    color: var(--text); font-family: Arial, sans-serif;
+  }
+  .coulomb-steps div { padding: 5px 0; }
+  .coulomb-steps hr { border-color: var(--border); margin: 8px 0; }
+  .coulomb-steps .highlight { color: var(--primary); font-weight: bold; }
+  .coulomb-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .coulomb-buttons button {
+    border: 0; border-radius: 10px; padding: 11px 16px;
+    background: var(--primary); color: #fff; font-size: 14px; cursor: pointer;
+  }
+  .coulomb-buttons button.secondary { background: #64748b; }
+  .coulomb-buttons button:hover { background: var(--primary-light); }
+  .coulomb-buttons button.secondary:hover { background: #94a3b8; }
 </style>
 </head>
 <body>
 
 <!-- HEADER -->
 <div class="header">
-  <h1 id="siteTitle">Optics Simulator</h1>
+  <h1 id="siteTitle">Optics & Physics Simulator</h1>
   <div class="header-btns">
     <button class="icon-btn" onclick="toggleDark()" id="darkBtn">🌙 Dark</button>
     <button class="icon-btn" onclick="toggleLang()" id="langBtn">فارسی</button>
@@ -175,7 +237,7 @@
 
 <!-- MENU -->
 <div id="menuScreen" class="screen active" style="max-width:900px;">
-  <h2 id="menuTitle">Welcome to the Optics Lab</h2>
+  <h2 id="menuTitle">Welcome to the Physics Lab</h2>
   <div class="sub" id="menuSub">Choose a topic to start</div>
   <div class="menu-grid">
     <div class="menu-card" onclick="openTopic('mirror')">
@@ -193,6 +255,11 @@
       <div class="title" id="t3Title">Total Internal Reflection</div>
       <div class="desc" id="t3Desc">Critical angle &amp; optical fibers</div>
     </div>
+    <div class="menu-card" onclick="openTopic('coulomb')">
+      <div class="icon">⚡</div>
+      <div class="title" id="t5Title">Coulomb's Law (3D)</div>
+      <div class="desc" id="t5Desc">Interactive 3D electrostatics simulator</div>
+    </div>
     <div class="menu-card soon">
       <div class="icon">✨</div>
       <div class="title" id="t4Title">More topics</div>
@@ -202,7 +269,7 @@
   </div>
 </div>
 
-<!-- ==================== MIRROR ==================== -->
+<!-- MIRROR -->
 <div id="mirrorScreen" class="screen">
   <div class="container">
     <button class="back-btn" onclick="goBack()" id="backBtn1">← Back to menu</button>
@@ -238,7 +305,7 @@
   </div>
 </div>
 
-<!-- ==================== LENS ==================== -->
+<!-- LENS -->
 <div id="lensScreen" class="screen">
   <div class="container">
     <button class="back-btn" onclick="goBack()" id="backBtn2">← Back to menu</button>
@@ -278,11 +345,10 @@
   </div>
 </div>
 
-<!-- ==================== TIR ==================== -->
+<!-- TIR -->
 <div id="tirScreen" class="screen">
   <div class="container">
     <button class="back-btn" onclick="goBack()" id="backBtn3">← Back to menu</button>
-
     <div class="controls">
       <span><label for="tirMed1" id="lblTirMed1">Medium 1 (incident):</label>
         <select id="tirMed1" onchange="onMediumChange()">
@@ -294,7 +360,6 @@
         </select>
         <input id="tirN1" class="custom-n" type="number" value="1.50" min="1.001" max="5" step="0.01" style="display:none" oninput="drawTir()">
       </span>
-
       <span><label for="tirMed2" id="lblTirMed2">Medium 2 (other):</label>
         <select id="tirMed2" onchange="onMediumChange()">
           <option value="air" selected>Air</option>
@@ -306,23 +371,81 @@
         <input id="tirN2" class="custom-n" type="number" value="1.00" min="1.001" max="5" step="0.01" style="display:none" oninput="drawTir()">
       </span>
     </div>
-
     <div class="slider-row">
       <label for="tirAngle" id="lblTirAngle">Incidence angle θ₁:</label>
       <input id="tirAngle" type="range" min="0" max="89" value="30" step="1">
       <span class="val" id="tirAngleVal">30°</span>
     </div>
     <div class="slider-hint" id="tirHint"></div>
-
     <canvas id="canvasTir" width="1000" height="560"></canvas>
-
     <div class="legend">
       <span><i style="background:#e53935"></i><span id="tirLegInc"></span></span>
       <span><i style="background:#1e88e5"></i><span id="tirLegRef"></span></span>
       <span><i style="background:#43a047"></i><span id="tirLegRefr"></span></span>
     </div>
-
     <div class="result" id="resultTir"></div>
+  </div>
+</div>
+
+<!-- COULOMB -->
+<div id="coulombScreen" class="screen">
+  <div class="container">
+    <button class="back-btn" onclick="goBack()" id="backBtn4">← Back to menu</button>
+    <div style="position:relative; width:100%; height:430px; border-radius:15px; overflow:hidden;
+                background:radial-gradient(ellipse at center, #1c3656, #07101e 75%);
+                margin-bottom:15px;">
+      <canvas id="threeCanvas"></canvas>
+      <div style="position:absolute; bottom:10px; left:12px; color:#b5cce5; background:#07101dbb;
+                  padding:5px 10px; border-radius:8px; font-size:12px; pointer-events:none;"
+           id="sceneHelp"></div>
+    </div>
+    <div class="result" id="interactionText" style="margin-bottom:15px;"></div>
+    <div class="coulomb-controls">
+      <div class="coulomb-control">
+        <label id="lblQ1">Charge 1 (q₁)</label>
+        <input id="q1" type="range" min="-10" max="10" step="0.5" value="3">
+        <div class="val" id="q1v"></div>
+      </div>
+      <div class="coulomb-control">
+        <label id="lblQ2">Charge 2 (q₂)</label>
+        <input id="q2" type="range" min="-10" max="10" step="0.5" value="-3">
+        <div class="val" id="q2v"></div>
+      </div>
+      <div class="coulomb-control">
+        <label id="lblR">Distance center-to-center (r)</label>
+        <input id="r" type="range" min="5" max="100" step="1" value="20">
+        <div class="val" id="rv"></div>
+      </div>
+    </div>
+    <div class="coulomb-buttons">
+      <button onclick="changeDistance(2)" id="btnDblDist">Double distance</button>
+      <button onclick="changeDistance(0.5)" id="btnHalfDist">Half distance</button>
+      <button onclick="changeCharges(2)" id="btnDblCharges">Double charges</button>
+      <button class="secondary" onclick="resetAll()" id="btnReset">Reset</button>
+    </div>
+    <h3 style="margin-top:20px; color:var(--primary);" id="resultsTitle">Experiment results</h3>
+    <div class="coulomb-grid">
+      <div class="coulomb-stat">
+        <small id="lblKind">Force type</small>
+        <strong id="kind">—</strong>
+      </div>
+      <div class="coulomb-stat">
+        <small id="lblForce">Coulomb force magnitude</small>
+        <strong id="force">0 N</strong>
+      </div>
+      <div class="coulomb-stat">
+        <small id="lblRad1">Display radius of sphere 1</small>
+        <strong id="rad1">0</strong>
+      </div>
+      <div class="coulomb-stat">
+        <small id="lblRad2">Display radius of sphere 2</small>
+        <strong id="rad2">0</strong>
+      </div>
+    </div>
+    <h3 style="color:var(--primary);" id="formulaTitle">Live formula</h3>
+    <div class="coulomb-formula">F = k × |q₁ × q₂| / r²</div>
+    <div class="coulomb-steps" id="calculation"></div>
+    <div class="result" id="explanation" style="margin-top:15px;"></div>
   </div>
 </div>
 
@@ -365,6 +488,7 @@ function toggleLang() {
   if (document.getElementById('mirrorScreen').classList.contains('active')) drawMirror();
   if (document.getElementById('lensScreen').classList.contains('active')) drawLens();
   if (document.getElementById('tirScreen').classList.contains('active')) drawTir();
+  if (document.getElementById('coulombScreen').classList.contains('active')) updateCoulomb();
 }
 
 // ============================================================
@@ -381,6 +505,12 @@ function openTopic(id) {
   } else if (id === 'tir') {
     document.getElementById('tirScreen').classList.add('active');
     setTimeout(() => drawTir(), 50);
+  } else if (id === 'coulomb') {
+    document.getElementById('coulombScreen').classList.add('active');
+    setTimeout(() => {
+      initThree();
+      requestAnimationFrame(() => { resizeThree(); updateCoulomb(); });
+    }, 300);
   }
 }
 function goBack() {
@@ -393,13 +523,14 @@ function goBack() {
 // ============================================================
 const T = {
   en: {
-    siteTitle: "Optics Simulator", langBtn: "فارسی",
+    siteTitle: "Optics & Physics Simulator", langBtn: "فارسی",
     darkBtn: "🌙 Dark", lightBtn: "☀️ Light",
-    menuTitle: "Welcome to the Optics Lab", menuSub: "Choose a topic to start",
+    menuTitle: "Welcome to the Physics Lab", menuSub: "Choose a topic to start",
     t1Title: "Object in Concave & Convex Mirror", t1Desc: "Interactive ray diagram with 5 standard cases",
     t2Title: "Thin Lenses (Convex & Concave)", t2Desc: "Ray diagram with focal points and 5 cases",
     t3Title: "Total Internal Reflection", t3Desc: "Critical angle & optical fibers",
     t4Title: "More topics", t4Desc: "More topics will be added later",
+    t5Title: "Coulomb's Law (3D)", t5Desc: "Interactive 3D electrostatics simulator",
     soon: "Coming soon...", backBtn: "← Back to menu",
 
     lblMirror: "Mirror type:", optConcave: "Concave", optConvex: "Convex",
@@ -430,22 +561,16 @@ const T = {
     loff: "The image is outside the diagram.",
     lsign: "Sign convention: f is positive for convex, negative for concave. Positive di means a real image (far side); negative di means virtual (object side). Negative m means inverted.",
 
-    /* TIR */
     lblTirMed1: "Medium 1 (incident):",
     lblTirMed2: "Medium 2 (other):",
-    medAir: "Air (n=1.00)",
-    medWater: "Water (n=1.33)",
-    medGlass: "Glass (n=1.50)",
-    medGermanium: "Germanium (n=4.00)",
-    medCustom: "Custom…",
+    medAir: "Air (n=1.00)", medWater: "Water (n=1.33)", medGlass: "Glass (n=1.50)",
+    medGermanium: "Germanium (n=4.00)", medCustom: "Custom…",
     lblTirAngle: "Incidence angle θ₁:",
     tirHint: "Drag the slider or ← → keys. Medium 1 is the incident medium.",
     tirLegInc: "Incident ray", tirLegRef: "Reflected ray", tirLegRefr: "Refracted ray",
     tirResults: "Results",
-    tirTheta1: "Incidence angle (θ₁)",
-    tirTheta2: "Refraction angle (θ₂)",
-    tirCritical: "Critical angle (θc)",
-    tirStatus: "Status",
+    tirTheta1: "Incidence angle (θ₁)", tirTheta2: "Refraction angle (θ₂)",
+    tirCritical: "Critical angle (θc)", tirStatus: "Status",
     tirNoTIR: "Refraction occurs (partial reflection)",
     tirTIR: "Total internal reflection!",
     tirTIRInfo: "The incidence angle is larger than the critical angle, so the light cannot exit. All the energy is reflected back into medium 1.",
@@ -453,16 +578,34 @@ const T = {
     tirIncidentLabel: "incident", tirReflectedLabel: "reflected", tirRefractedLabel: "refracted",
     tirCriticalLabel: "θc",
     tirNoTIRPossible: "No total internal reflection is possible here (n₁ ≤ n₂).",
-    tirAlwaysRefract: "Since n₁ ≤ n₂, light always refracts into medium 2; there is no critical angle."
+    tirAlwaysRefract: "Since n₁ ≤ n₂, light always refracts into medium 2; there is no critical angle.",
+
+    sceneHelp: "Drag with mouse · Scroll to zoom",
+    interactionText: "Charges interaction:",
+    lblQ1: "Charge 1 (q₁)", lblQ2: "Charge 2 (q₂)",
+    lblR: "Distance center-to-center (r)",
+    btnDblDist: "Double distance", btnHalfDist: "Half distance",
+    btnDblCharges: "Double charges", btnReset: "Reset",
+    resultsTitle: "Experiment results",
+    lblKind: "Force type", lblForce: "Coulomb force magnitude",
+    lblRad1: "Display radius of sphere 1", lblRad2: "Display radius of sphere 2",
+    kindAttract: "Attraction", kindRepel: "Repulsion", kindNone: "No force",
+    interactionAttract: "Opposite charges: each sphere pulls the other.",
+    interactionRepel: "Like charges: each sphere pushes the other.",
+    interactionNone: "At least one charge is zero; the Coulomb force is zero.",
+    formulaTitle: "Live formula",
+    explZero: "Since one charge is zero, the product q₁×q₂ is zero, so the force is zero.",
+    explSigned: "Charges' magnitudes multiply and the distance is squared. The signs of charges determine the type: {type}."
   },
   fa: {
-    siteTitle: "شبیه‌ساز اپتیک", langBtn: "English",
+    siteTitle: "شبیه‌ساز اپتیک و فیزیک", langBtn: "English",
     darkBtn: "🌙 تیره", lightBtn: "☀️ روشن",
-    menuTitle: "به آزمایشگاه اپتیک خوش آمدید", menuSub: "یک مبحث را برای شروع انتخاب کنید",
+    menuTitle: "به آزمایشگاه فیزیک خوش آمدید", menuSub: "یک مبحث را برای شروع انتخاب کنید",
     t1Title: "جسم در آینه مقعر و محدب", t1Desc: "نمودار پرتو تعاملی با ۵ حالت استاندارد",
     t2Title: "عدسی‌های نازک (محدب و مقعر)", t2Desc: "نمودار پرتو با کانون‌ها و ۵ حالت",
     t3Title: "بازتاب کلی داخلی", t3Desc: "زاویه بحرانی و فیبر نوری",
     t4Title: "مباحث بیشتر", t4Desc: "مباحث بیشتری بعداً اضافه خواهد شد",
+    t5Title: "قانون کولن (سه‌بعدی)", t5Desc: "شبیه‌ساز تعاملی الکتریسیته سه‌بعدی",
     soon: "به زودی...", backBtn: "→ بازگشت به منو",
 
     lblMirror: "نوع آینه:", optConcave: "مقعر", optConvex: "محدب",
@@ -493,22 +636,16 @@ const T = {
     loff: "تصویر بیرون از محدودهٔ نمودار است.",
     lsign: "قرارداد علامت: برای عدسی محدب f مثبت و برای مقعر منفی است؛ di مثبت یعنی تصویر حقیقی (آن‌سوی عدسی) و di منفی یعنی مجازی (سمت جسم). m منفی یعنی وارونه.",
 
-    /* TIR */
     lblTirMed1: "محیط ۱ (تابشی):",
     lblTirMed2: "محیط ۲ (دیگر):",
-    medAir: "هوا (n=1.00)",
-    medWater: "آب (n=1.33)",
-    medGlass: "شیشه (n=1.50)",
-    medGermanium: "ژرمانیوم (n=4.00)",
-    medCustom: "دستی…",
+    medAir: "هوا (n=1.00)", medWater: "آب (n=1.33)", medGlass: "شیشه (n=1.50)",
+    medGermanium: "ژرمانیوم (n=4.00)", medCustom: "دستی…",
     lblTirAngle: "زاویه تابش θ₁:",
     tirHint: "اسلایدر را بکش یا از کلیدهای ← → استفاده کن. محیط ۱ همان محیط تابشی است.",
     tirLegInc: "پرتو تابشی", tirLegRef: "پرتو بازتابی", tirLegRefr: "پرتو شکست",
     tirResults: "نتایج",
-    tirTheta1: "زاویه تابش (θ₁)",
-    tirTheta2: "زاویه شکست (θ₂)",
-    tirCritical: "زاویه بحرانی (θc)",
-    tirStatus: "وضعیت",
+    tirTheta1: "زاویه تابش (θ₁)", tirTheta2: "زاویه شکست (θ₂)",
+    tirCritical: "زاویه بحرانی (θc)", tirStatus: "وضعیت",
     tirNoTIR: "شکست رخ می‌دهد (بازتاب جزئی)",
     tirTIR: "بازتاب کلی داخلی!",
     tirTIRInfo: "زاویه تابش از زاویه بحرانی بیشتر است، پس نور نمی‌تواند خارج شود. تمام انرژی به محیط ۱ برمی‌گردد.",
@@ -516,7 +653,24 @@ const T = {
     tirIncidentLabel: "تابشی", tirReflectedLabel: "بازتابی", tirRefractedLabel: "شکست",
     tirCriticalLabel: "θc",
     tirNoTIRPossible: "در این حالت بازتاب کلی داخلی ممکن نیست (n₁ ≤ n₂).",
-    tirAlwaysRefract: "چون n₁ ≤ n₂ است، نور همیشه به محیط ۲ می‌شکند؛ زاویه بحرانی وجود ندارد."
+    tirAlwaysRefract: "چون n₁ ≤ n₂ است، نور همیشه به محیط ۲ می‌شکند؛ زاویه بحرانی وجود ندارد.",
+
+    sceneHelp: "با ماوس بچرخان · اسکرول برای بزرگ‌نمایی",
+    interactionText: "برهم‌کنش بارها:",
+    lblQ1: "بار اول (q₁)", lblQ2: "بار دوم (q₂)",
+    lblR: "فاصلهٔ مرکز تا مرکز (r)",
+    btnDblDist: "دو برابر کردن فاصله", btnHalfDist: "نصف کردن فاصله",
+    btnDblCharges: "دو برابر کردن بارها", btnReset: "بازنشانی",
+    resultsTitle: "نتیجهٔ آزمایش",
+    lblKind: "نوع نیرو", lblForce: "اندازهٔ نیروی کولنی",
+    lblRad1: "شعاع نمایشی کرهٔ اول", lblRad2: "شعاع نمایشی کرهٔ دوم",
+    kindAttract: "جاذبه", kindRepel: "دافعه", kindNone: "بدون نیرو",
+    interactionAttract: "بارها ناهم‌نام‌اند؛ هر کره به سمت کرهٔ دیگر نیرو وارد می‌کند.",
+    interactionRepel: "بارها هم‌نام‌اند؛ هر کره از کرهٔ دیگر دور می‌شود.",
+    interactionNone: "حداقل یکی از بارها صفر است؛ نیروی کولنی در این مدل صفر می‌شود.",
+    formulaTitle: "فرمول زندهٔ قانون کولن",
+    explZero: "چون یکی از بارها صفر است، حاصل‌ضرب q₁ و q₂ صفر می‌شود؛ پس نیرو نیز صفر است.",
+    explSigned: "قدر مطلق بارها در هم ضرب می‌شوند و فاصله به توان دو می‌رسد. علامت بارها نوع نیرو را مشخص می‌کند: {type}."
   }
 };
 function t(k) { return T[currentLang][k]; }
@@ -527,8 +681,9 @@ function applyAllTranslations() {
     menuTitle: 'menuTitle', menuSub: 'menuSub',
     t1Title: 't1Title', t1Desc: 't1Desc', t2Title: 't2Title', t2Desc: 't2Desc',
     t3Title: 't3Title', t3Desc: 't3Desc', t4Title: 't4Title', t4Desc: 't4Desc',
+    t5Title: 't5Title', t5Desc: 't5Desc',
     soon1: 'soon',
-    backBtn1: 'backBtn', backBtn2: 'backBtn', backBtn3: 'backBtn',
+    backBtn1: 'backBtn', backBtn2: 'backBtn', backBtn3: 'backBtn', backBtn4: 'backBtn',
     lblMirror: 'lblMirror', optConcave: 'optConcave', optConvex: 'optConvex',
     lblCase: 'lblCase', case1: 'case1', case2: 'case2', case3: 'case3',
     case4: 'case4', case5: 'case5', caseManual: 'caseManual',
@@ -541,7 +696,15 @@ function applyAllTranslations() {
     lensHint: 'lensHint', lrg1: 'lrg1', lrg2: 'lrg2', lrg3: 'lrg3',
     lblTirMed1: 'lblTirMed1', lblTirMed2: 'lblTirMed2',
     lblTirAngle: 'lblTirAngle', tirHint: 'tirHint',
-    tirLegInc: 'tirLegInc', tirLegRef: 'tirLegRef', tirLegRefr: 'tirLegRefr'
+    tirLegInc: 'tirLegInc', tirLegRef: 'tirLegRef', tirLegRefr: 'tirLegRefr',
+    sceneHelp: 'sceneHelp',
+    lblQ1: 'lblQ1', lblQ2: 'lblQ2', lblR: 'lblR',
+    btnDblDist: 'btnDblDist', btnHalfDist: 'btnHalfDist',
+    btnDblCharges: 'btnDblCharges', btnReset: 'btnReset',
+    resultsTitle: 'resultsTitle',
+    lblKind: 'lblKind', lblForce: 'lblForce',
+    lblRad1: 'lblRad1', lblRad2: 'lblRad2',
+    formulaTitle: 'formulaTitle'
   };
   for (const id in map) {
     const el = document.getElementById(id);
@@ -556,6 +719,7 @@ function applyAllTranslations() {
     });
   });
   updateDarkButton();
+  updateCoulomb();
 }
 
 // ============================================================
@@ -999,7 +1163,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ============================================================
-// TIR — no direction, medium 1 & 2 with custom option
+// TIR
 // ============================================================
 const canvasTir = document.getElementById('canvasTir');
 const ctxT = canvasTir.getContext('2d');
@@ -1029,7 +1193,6 @@ function getMediumLabel(id, n) {
   const key = 'med' + id.charAt(0).toUpperCase() + id.slice(1);
   return t(key);
 }
-
 function onMediumChange() {
   const id1 = document.getElementById('tirMed1').value;
   const id2 = document.getElementById('tirMed2').value;
@@ -1046,10 +1209,7 @@ function drawTir() {
   const c1 = getMediumColors(id1);
   const c2 = getMediumColors(id2);
 
-  // Always: medium 1 (incident) on bottom, medium 2 on top
-  const nInc = n1;
-  const nTra = n2;
-
+  const nInc = n1, nTra = n2;
   const theta1_deg = +tirSlider.value;
   const theta1 = theta1_deg * Math.PI / 180;
 
@@ -1065,33 +1225,27 @@ function drawTir() {
   canvasTir.width = tirW * dpr; canvasTir.height = tirH * dpr;
   ctxT.setTransform(dpr, 0, 0, dpr, 0, 0);
   const W = tirW, H = tirH;
-  const yMid = H * 0.5;
-  const xMid = W * 0.5;
+  const yMid = H * 0.5, xMid = W * 0.5;
 
   ctxT.fillStyle = C('#fff', '#1e1e1e');
   ctxT.fillRect(0, 0, W, H);
 
-  // top medium (medium 2)
   ctxT.fillStyle = C(c2.colorLight, c2.colorDark);
   ctxT.fillRect(0, 0, W, yMid);
-  // bottom medium (medium 1 = incident)
   ctxT.fillStyle = C(c1.colorLight, c1.colorDark);
   ctxT.fillRect(0, yMid, W, H - yMid);
 
   ctxT.save();
-  ctxT.strokeStyle = C('#333', '#ccc');
-  ctxT.lineWidth = 2;
+  ctxT.strokeStyle = C('#333', '#ccc'); ctxT.lineWidth = 2;
   ctxT.beginPath(); ctxT.moveTo(0, yMid); ctxT.lineTo(W, yMid); ctxT.stroke();
   ctxT.restore();
 
   ctxT.save();
-  ctxT.strokeStyle = C('#666', '#aaa');
-  ctxT.lineWidth = 1.5;
+  ctxT.strokeStyle = C('#666', '#aaa'); ctxT.lineWidth = 1.5;
   ctxT.setLineDash([6, 4]);
   ctxT.beginPath(); ctxT.moveTo(xMid, 0); ctxT.lineTo(xMid, H); ctxT.stroke();
   ctxT.restore();
 
-  // labels
   ctxT.font = '14px Arial, Tahoma';
   ctxT.textAlign = 'left';
   ctxT.fillStyle = C('#0d47a1', '#64b5f6');
@@ -1099,14 +1253,12 @@ function drawTir() {
   ctxT.fillStyle = C('#1565c0', '#90caf9');
   ctxT.fillText(getMediumLabel(id1, n1) + '  (incident)', 16, H - 16);
 
-  // Critical angle guide
   if (canTIR) {
     const L = 260;
     const dx = Math.sin(thetaC) * L;
     const dy = -Math.cos(thetaC) * L;
     ctxT.save();
-    ctxT.strokeStyle = 'rgba(229,57,53,0.7)';
-    ctxT.lineWidth = 1.5;
+    ctxT.strokeStyle = 'rgba(229,57,53,0.7)'; ctxT.lineWidth = 1.5;
     ctxT.setLineDash([4, 4]);
     ctxT.beginPath(); ctxT.moveTo(xMid, yMid); ctxT.lineTo(xMid + dx, yMid + dy); ctxT.stroke();
     ctxT.restore();
@@ -1116,14 +1268,12 @@ function drawTir() {
                   xMid + dx * 0.75, yMid + dy * 0.75);
   }
 
-  // incident ray
   const L_ray = 300;
   const dxI = Math.sin(theta1), dyI = -Math.cos(theta1);
   const startX = xMid - dxI * L_ray;
   const startY = yMid - dyI * L_ray;
   drawTirRay(startX, startY, xMid, yMid, C('#e53935', '#ef5350'), 3);
 
-  // reflected
   {
     const rx = xMid + Math.sin(theta1) * L_ray;
     const ry = yMid + Math.cos(theta1) * L_ray;
@@ -1133,7 +1283,6 @@ function drawTir() {
     ctxT.restore();
   }
 
-  // refracted
   if (!tir) {
     const L2 = 300;
     const dxR = Math.sin(theta2), dyR = -Math.cos(theta2);
@@ -1141,7 +1290,6 @@ function drawTir() {
                C('#43a047', '#81c784'), 3);
   }
 
-  // arrowheads
   {
     const mx = startX + (xMid - startX) * 0.5;
     const my = startY + (yMid - startY) * 0.5;
@@ -1156,7 +1304,6 @@ function drawTir() {
     drawArrowHead(xMid + rdx * 150, yMid + rdy * 150, rdx, rdy, C('#43a047', '#81c784'));
   }
 
-  // labels
   ctxT.font = '13px Arial, Tahoma';
   ctxT.fillStyle = C('#c62828', '#ef9a9a');
   ctxT.textAlign = 'right';
@@ -1200,13 +1347,8 @@ function drawTir() {
 
 function drawTirRay(x1, y1, x2, y2, color, width) {
   ctxT.save();
-  ctxT.strokeStyle = color;
-  ctxT.lineWidth = width;
-  ctxT.lineCap = 'round';
-  ctxT.beginPath();
-  ctxT.moveTo(x1, y1);
-  ctxT.lineTo(x2, y2);
-  ctxT.stroke();
+  ctxT.strokeStyle = color; ctxT.lineWidth = width; ctxT.lineCap = 'round';
+  ctxT.beginPath(); ctxT.moveTo(x1, y1); ctxT.lineTo(x2, y2); ctxT.stroke();
   ctxT.restore();
 }
 function drawArrowHead(x, y, dx, dy, color) {
@@ -1218,13 +1360,9 @@ function drawArrowHead(x, y, dx, dy, color) {
   ctxT.fillStyle = color;
   ctxT.beginPath();
   ctxT.moveTo(x + dx * size, y + dy * size);
-  ctxT.lineTo(x - dx * size * 0.5 + px * size * 0.5,
-              y - dy * size * 0.5 + py * size * 0.5);
-  ctxT.lineTo(x - dx * size * 0.5 - px * size * 0.5,
-              y - dy * size * 0.5 - py * size * 0.5);
-  ctxT.closePath();
-  ctxT.fill();
-  ctxT.restore();
+  ctxT.lineTo(x - dx * size * 0.5 + px * size * 0.5, y - dy * size * 0.5 + py * size * 0.5);
+  ctxT.lineTo(x - dx * size * 0.5 - px * size * 0.5, y - dy * size * 0.5 - py * size * 0.5);
+  ctxT.closePath(); ctxT.fill(); ctxT.restore();
 }
 
 tirSlider.oninput = drawTir;
@@ -1240,12 +1378,271 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ============================================================
+// COULOMB — UMD Three.js, dark background
+// ============================================================
+let threeInitialized = false;
+
+function initThree() {
+  if (threeInitialized) return;
+  if (typeof THREE === 'undefined' || typeof THREE.OrbitControls === 'undefined') {
+    setTimeout(initThree, 100); return;
+  }
+  const canvas = document.getElementById('threeCanvas');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (w < 10 || h < 10) {
+    setTimeout(initThree, 100); return;
+  }
+  threeInitialized = true;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07101e);
+
+  const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+  camera.position.set(0, 4.5, 10);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(w, h, false);
+  renderer.setClearColor(0x07101e, 1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.target.set(0, 0, 0);
+  controls.minDistance = 5;
+  controls.maxDistance = 20;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+  const light = new THREE.DirectionalLight(0xffffff, 2.4);
+  light.position.set(-4, 7, 6);
+  light.castShadow = true;
+  scene.add(light);
+
+  const blueLight = new THREE.PointLight(0x258cff, 35, 12);
+  blueLight.position.set(-4, 1, 1); scene.add(blueLight);
+  const redLight = new THREE.PointLight(0xff3d61, 35, 12);
+  redLight.position.set(4, 1, 1); scene.add(redLight);
+
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(30, 30),
+    new THREE.MeshStandardMaterial({ color: 0x101f34, roughness: 0.85, metalness: 0.1 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -1.4;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const grid = new THREE.GridHelper(20, 20, 0x34506d, 0x20364d);
+  grid.position.y = -1.38; scene.add(grid);
+
+  function makeSphere(color) {
+    const geometry = new THREE.SphereGeometry(1, 64, 48);
+    const material = new THREE.MeshPhysicalMaterial({
+      color, roughness: 0.23, metalness: 0.12,
+      clearcoat: 1, clearcoatRoughness: 0.12
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    scene.add(mesh); return mesh;
+  }
+  const ball1 = makeSphere(0x258cff);
+  const ball2 = makeSphere(0xf04465);
+
+  function makeArrow(color) {
+    const group = new THREE.Group();
+    const shaft = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.035, 1, 12),
+      new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.3 })
+    );
+    const head = new THREE.Mesh(
+      new THREE.ConeGeometry(0.13, 0.3, 16),
+      new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.3 })
+    );
+    group.add(shaft, head); scene.add(group); return group;
+  }
+  const arrow1 = makeArrow(0xffe17a);
+  const arrow2 = makeArrow(0xffe17a);
+
+  window.__three = {
+    THREE, scene, camera, renderer, controls,
+    ball1, ball2, arrow1, arrow2, blueLight, redLight
+  };
+
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.__threeReady = true;
+  updateCoulomb();
+}
+
+function resizeThree() {
+  if (!window.__three) return;
+  const c = window.__three;
+  const canvas = document.getElementById('threeCanvas');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (w < 10 || h < 10) return;
+  c.camera.aspect = w / h;
+  c.camera.updateProjectionMatrix();
+  c.renderer.setSize(w, h, false);
+}
+
+function positionArrow(group, THREE, start, end) {
+  const a = new THREE.Vector3(...start);
+  const b = new THREE.Vector3(...end);
+  const direction = new THREE.Vector3().subVectors(b, a);
+  const length = direction.length();
+  group.position.copy(a);
+  group.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0), direction.normalize()
+  );
+  group.children[0].scale.y = Math.max(0.1, length - 0.2);
+  group.children[0].position.y = (length - 0.2) / 2;
+  group.children[1].position.y = length - 0.05;
+  group.visible = true;
+}
+
+function updateCoulomb() {
+  const q1El = document.getElementById('q1');
+  const q2El = document.getElementById('q2');
+  const rEl = document.getElementById('r');
+  if (!q1El) return;
+
+  const a = Number(q1El.value);
+  const b = Number(q2El.value);
+  const d = Number(rEl.value);
+
+  const q1c = a * 1e-6;
+  const q2c = b * 1e-6;
+  const rm = d / 100;
+  const product = Math.abs(q1c * q2c);
+  const r2 = rm * rm;
+  const k = 8.99e9;
+  const force = k * product / r2;
+
+  const radius1 = 0.28 + Math.abs(a) * 0.035;
+  const radius2 = 0.28 + Math.abs(b) * 0.035;
+
+  const separation = 2.4 + (d - 5) / 95 * 5.2;
+  const x1 = -separation / 2;
+  const x2 = separation / 2;
+
+  const fmt = (x, n=3) => Number(x).toLocaleString('en-US', { maximumFractionDigits: n });
+  const sci = x => x === 0 ? '0' : x.toExponential(3);
+  const signed = x => (x > 0 ? '+' : '') + x;
+
+  document.getElementById('q1v').textContent = signed(a) + ' μC';
+  document.getElementById('q2v').textContent = signed(b) + ' μC';
+  document.getElementById('rv').textContent = d + ' cm';
+
+  document.getElementById('rad1').textContent = fmt(radius1, 2) + (currentLang === 'fa' ? ' واحد' : ' units');
+  document.getElementById('rad2').textContent = fmt(radius2, 2) + (currentLang === 'fa' ? ' واحد' : ' units');
+  document.getElementById('force').textContent = sci(force) + ' N';
+
+  const kind = document.getElementById('kind');
+  const interaction = document.getElementById('interactionText');
+
+  if (a === 0 || b === 0) {
+    kind.textContent = t('kindNone');
+    interaction.textContent = t('interactionNone');
+  } else {
+    const attraction = a * b < 0;
+    kind.textContent = attraction ? t('kindAttract') : t('kindRepel');
+    interaction.textContent = attraction ? t('interactionAttract') : t('interactionRepel');
+  }
+
+  document.getElementById('calculation').innerHTML = `
+    <div>q₁ = ${signed(a)} μC = ${sci(q1c)} C</div>
+    <div>q₂ = ${signed(b)} μC = ${sci(q2c)} C</div>
+    <div>r = ${d} cm = ${fmt(rm, 3)} m</div>
+    <div>k = 8.99 × 10⁹ N·m²/C²</div>
+    <hr>
+    <div>F = k × |q₁ × q₂| / r²</div>
+    <div>F = 8.99 × 10⁹ × |${sci(q1c)} × ${sci(q2c)}| / (${fmt(rm, 3)})²</div>
+    <div>F = <span class="highlight">${sci(force)} N</span></div>
+  `;
+
+  let expl;
+  if (a === 0 || b === 0) {
+    expl = t('explZero');
+  } else {
+    const type = (a * b < 0) ? t('kindAttract') : t('kindRepel');
+    expl = t('explSigned').replace('{type}', type);
+  }
+  document.getElementById('explanation').textContent = expl;
+
+  if (window.__three && window.__threeReady) {
+    const THREE = window.__three.THREE;
+    const { ball1, ball2, arrow1, arrow2, blueLight, redLight } = window.__three;
+
+    ball1.position.set(x1, 0, 0);
+    ball2.position.set(x2, 0, 0);
+    ball1.scale.setScalar(radius1);
+    ball2.scale.setScalar(radius2);
+    ball1.material.color.set(a > 0 ? 0x258cff : a < 0 ? 0xf04465 : 0x8995a8);
+    ball2.material.color.set(b > 0 ? 0x258cff : b < 0 ? 0xf04465 : 0x8995a8);
+    blueLight.position.x = x1;
+    redLight.position.x = x2;
+
+    if (a === 0 || b === 0) {
+      arrow1.visible = false;
+      arrow2.visible = false;
+    } else {
+      const attraction = a * b < 0;
+      const offset1 = radius1 + 0.12;
+      const offset2 = radius2 + 0.12;
+      if (attraction) {
+        positionArrow(arrow1, THREE, [x1 + offset1, 0.15, 0], [x1 + offset1 + 0.65, 0.15, 0]);
+        positionArrow(arrow2, THREE, [x2 - offset2, 0.15, 0], [x2 - offset2 - 0.65, 0.15, 0]);
+      } else {
+        positionArrow(arrow1, THREE, [x1 - offset1, 0.15, 0], [x1 - offset1 - 0.65, 0.15, 0]);
+        positionArrow(arrow2, THREE, [x2 + offset2, 0.15, 0], [x2 + offset2 + 0.65, 0.15, 0]);
+      }
+    }
+  }
+}
+
+window.changeDistance = function(factor) {
+  const r = document.getElementById('r');
+  r.value = Math.max(5, Math.min(100, Number(r.value) * factor));
+  updateCoulomb();
+};
+window.changeCharges = function(factor) {
+  const q1 = document.getElementById('q1'), q2 = document.getElementById('q2');
+  q1.value = Math.max(-10, Math.min(10, Number(q1.value) * factor));
+  q2.value = Math.max(-10, Math.min(10, Number(q2.value) * factor));
+  updateCoulomb();
+};
+window.resetAll = function() {
+  document.getElementById('q1').value = 3;
+  document.getElementById('q2').value = -3;
+  document.getElementById('r').value = 20;
+  updateCoulomb();
+};
+
+document.getElementById('q1')?.addEventListener('input', updateCoulomb);
+document.getElementById('q2')?.addEventListener('input', updateCoulomb);
+document.getElementById('r')?.addEventListener('input', updateCoulomb);
+
+window.addEventListener('resize', resizeThree);
+
+// ============================================================
 // INITIAL
 // ============================================================
 applyAllTranslations();
 setDocumentLang(currentLang);
 applyTheme();
 onMediumChange();
+
+window.addEventListener('load', () => {
+  initThree();
+  updateCoulomb();
+});
 </script>
 </body>
 </html>
