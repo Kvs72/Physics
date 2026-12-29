@@ -1,893 +1,913 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Optics Simulator</title>
-    <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        font-family: Arial, Tahoma, sans-serif;
-        background: linear-gradient(135deg, #e8eaf6 0%, #f5f7fa 100%);
-        margin: 0;
-        padding: 20px;
-        color: #222;
-        direction: ltr;
-        min-height: 100vh;
-      }
-      body.rtl {
-        direction: rtl;
-      }
+<head>
+<meta charset="UTF-8">
+<title>Optics Simulator</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, Tahoma, sans-serif;
+    background: linear-gradient(135deg, #e8eaf6 0%, #f5f7fa 100%);
+    margin: 0; padding: 20px; color: #222;
+    direction: ltr;
+    min-height: 100vh;
+  }
+  body.rtl { direction: rtl; }
 
-      /* ---------- Header ---------- */
-      .header {
-        max-width: 1100px;
-        margin: 0 auto 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .header h1 {
-        color: #1a237e;
-        margin: 0;
-        font-size: 22px;
-      }
-      .lang-btn {
-        padding: 6px 14px;
-        background: #fff;
-        color: #1a237e;
-        border: 1px solid #c5cae9;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 13px;
-        font-weight: bold;
-      }
-      .lang-btn:hover {
-        background: #e8eaf6;
-      }
+  .header {
+    max-width: 1100px; margin: 0 auto 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .header h1 { color: #1a237e; margin: 0; font-size: 22px; }
+  .lang-btn {
+    padding: 6px 14px; background: #fff; color: #1a237e;
+    border: 1px solid #c5cae9; border-radius: 6px;
+    cursor: pointer; font-size: 13px; font-weight: bold;
+  }
+  .lang-btn:hover { background: #e8eaf6; }
 
-      /* ---------- Main Menu ---------- */
-      #menuScreen {
-        max-width: 900px;
-        margin: 40px auto;
-        background: #fff;
-        padding: 40px;
-        border-radius: 16px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      }
-      #menuScreen h2 {
-        text-align: center;
-        color: #1a237e;
-        margin-top: 0;
-      }
-      #menuScreen .sub {
-        text-align: center;
-        color: #666;
-        margin-bottom: 30px;
-        font-size: 14px;
-      }
-      .menu-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 16px;
-      }
-      @media (max-width: 600px) {
-        .menu-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-      .menu-card {
-        padding: 22px;
-        border-radius: 12px;
-        cursor: pointer;
-        transition:
-          transform 0.15s,
-          box-shadow 0.15s;
-        border: 2px solid transparent;
-        background: linear-gradient(135deg, #e3f2fd, #bbdefb);
-        color: #0d47a1;
-      }
-      .menu-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 6px 18px rgba(13, 71, 161, 0.2);
-        border-color: #1976d2;
-      }
-      .menu-card .icon {
-        font-size: 28px;
-        margin-bottom: 8px;
-      }
-      .menu-card .title {
-        font-weight: bold;
-        font-size: 16px;
-      }
-      .menu-card .desc {
-        font-size: 12px;
-        color: #1565c0;
-        margin-top: 6px;
-        opacity: 0.85;
-      }
+  /* Menu */
+  #menuScreen {
+    max-width: 900px; margin: 40px auto;
+    background: #fff; padding: 40px;
+    border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  #menuScreen h2 { text-align: center; color: #1a237e; margin-top: 0; }
+  #menuScreen .sub { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; } }
+  .menu-card {
+    padding: 22px; border-radius: 12px; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    border: 2px solid transparent;
+    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    color: #0d47a1;
+  }
+  .menu-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(13,71,161,0.2);
+    border-color: #1976d2;
+  }
+  .menu-card .icon { font-size: 28px; margin-bottom: 8px; }
+  .menu-card .title { font-weight: bold; font-size: 16px; }
+  .menu-card .desc { font-size: 12px; color: #1565c0; margin-top: 6px; opacity: 0.85; }
+  .menu-card.soon {
+    background: linear-gradient(135deg, #f5f5f5, #eeeeee);
+    color: #888; cursor: not-allowed; border: 2px dashed #ccc;
+  }
+  .menu-card.soon:hover { transform: none; box-shadow: none; border-color: #ccc; }
+  .menu-card .badge {
+    display: inline-block; margin-top: 8px; background: #ffb300; color: #fff;
+    padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: bold;
+  }
 
-      .menu-card.soon {
-        background: linear-gradient(135deg, #f5f5f5, #eeeeee);
-        color: #888;
-        cursor: not-allowed;
-        border: 2px dashed #ccc;
-      }
-      .menu-card.soon:hover {
-        transform: none;
-        box-shadow: none;
-        border-color: #ccc;
-      }
-      .menu-card .badge {
-        display: inline-block;
-        margin-top: 8px;
-        background: #ffb300;
-        color: #fff;
-        padding: 2px 10px;
-        border-radius: 10px;
-        font-size: 11px;
-        font-weight: bold;
-      }
+  /* Screens */
+  .screen { display: none; max-width: 1100px; margin: 0 auto; }
+  .screen.active { display: block; }
+  .container {
+    background: #fff; padding: 20px; border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  .back-btn {
+    padding: 8px 16px; background: #e8eaf6; color: #1a237e;
+    border: 1px solid #c5cae9; border-radius: 6px;
+    cursor: pointer; font-size: 13px; font-weight: bold;
+    margin-bottom: 15px;
+  }
+  .back-btn:hover { background: #c5cae9; }
 
-      /* ---------- Simulator Screen ---------- */
-      #simScreen {
-        display: none;
-        max-width: 1100px;
-        margin: 0 auto;
-      }
-      .container {
-        background: #fff;
-        padding: 20px;
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-      }
-      .back-btn {
-        padding: 8px 16px;
-        background: #e8eaf6;
-        color: #1a237e;
-        border: 1px solid #c5cae9;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 13px;
-        font-weight: bold;
-        margin-bottom: 15px;
-      }
-      .back-btn:hover {
-        background: #c5cae9;
-      }
+  /* Controls shared */
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 15px;
+    align-items: center; justify-content: center; margin-bottom: 15px;
+  }
+  .controls label { font-weight: bold; }
+  .controls input, .controls select {
+    padding: 6px 10px; border: 1px solid #ccc;
+    border-radius: 6px; font-size: 14px;
+  }
+  .controls button {
+    padding: 8px 18px; background: #1a237e; color: #fff;
+    border: none; border-radius: 6px; cursor: pointer; font-size: 14px;
+  }
+  .controls button:hover { background: #3949ab; }
+  .slider-row {
+    display: flex; align-items: center; gap: 12px;
+    justify-content: center; margin-bottom: 15px;
+    padding: 10px; background: #e8eaf6; border-radius: 8px;
+    flex-wrap: wrap;
+  }
+  .slider-row input[type="range"] {
+    width: min(420px, 100%); height: 6px; cursor: pointer;
+    accent-color: #1a237e; direction: ltr;
+  }
+  .slider-row .val {
+    font-weight: bold; color: #1a237e; min-width: 60px;
+    text-align: center; font-size: 15px;
+  }
+  .slider-hint {
+    font-size: 12px; color: #666; text-align: center; margin-bottom: 12px;
+  }
+  canvas {
+    display: block; margin: 0 auto; background: #fff;
+    border: 1px solid #ddd; border-radius: 8px;
+    cursor: grab; width: 100%; aspect-ratio: 1000/560;
+    touch-action: pan-y; direction: ltr;
+  }
+  canvas:active { cursor: grabbing; }
+  .result {
+    margin-top: 20px; padding: 15px; background: #e8eaf6;
+    border-radius: 8px; font-size: 15px; line-height: 1.8;
+  }
+  .result b { color: #1a237e; }
+  .case-info {
+    margin-top: 10px; padding: 10px; background: #fff8e1;
+    border-left: 4px solid #ffb300; border-radius: 4px;
+    font-size: 14px;
+  }
+  body.rtl .case-info { border-left: none; border-right: 4px solid #ffb300; }
+  .num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 6px 20px;
+    justify-content: center; font-size: 13px; margin-top: 10px;
+  }
+  .legend i {
+    display: inline-block; width: 22px; height: 3px;
+    vertical-align: middle; margin-inline-end: 6px;
+  }
+</style>
+</head>
+<body>
 
-      .controls {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 15px;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 15px;
-      }
-      .controls label {
-        font-weight: bold;
-      }
-      .controls input,
-      .controls select {
-        padding: 6px 10px;
-        border: 1px solid #ccc;
-        border-radius: 6px;
-        font-size: 14px;
-      }
-      .controls button {
-        padding: 8px 18px;
-        background: #1a237e;
-        color: #fff;
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 14px;
-      }
-      .controls button:hover {
-        background: #3949ab;
-      }
-      .slider-row {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        justify-content: center;
-        margin-bottom: 15px;
-        padding: 10px;
-        background: #e8eaf6;
-        border-radius: 8px;
-      }
-      .slider-row input[type="range"] {
-        width: 380px;
-        height: 6px;
-        cursor: pointer;
-        accent-color: #1a237e;
-      }
-      .slider-row .val {
-        font-weight: bold;
-        color: #1a237e;
-        min-width: 60px;
-        text-align: center;
-        font-size: 15px;
-      }
-      .slider-hint {
-        font-size: 12px;
-        color: #666;
-        text-align: center;
-        margin-bottom: 12px;
-      }
-      canvas {
-        display: block;
-        margin: 0 auto;
-        background: #fff;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        cursor: grab;
-      }
-      canvas:active {
-        cursor: grabbing;
-      }
-      .result {
-        margin-top: 20px;
-        padding: 15px;
-        background: #e8eaf6;
-        border-radius: 8px;
-        font-size: 15px;
-        line-height: 1.8;
-      }
-      .result b {
-        color: #1a237e;
-      }
-      .case-info {
-        margin-top: 10px;
-        padding: 10px;
-        background: #fff8e1;
-        border-left: 4px solid #ffb300;
-        border-radius: 4px;
-        font-size: 14px;
-      }
-    </style>
-  </head>
-  <body>
-    <!-- ============ HEADER ============ -->
-    <div class="header">
-      <h1 id="siteTitle">Optics Simulator</h1>
-      <button class="lang-btn" onclick="toggleLang()" id="langBtn">
-        فارسی
-      </button>
+<!-- HEADER -->
+<div class="header">
+  <h1 id="siteTitle">Optics Simulator</h1>
+  <button class="lang-btn" onclick="toggleLang()" id="langBtn">فارسی</button>
+</div>
+
+<!-- MENU -->
+<div id="menuScreen" class="screen active" style="max-width:900px;">
+  <h2 id="menuTitle">Welcome to the Optics Lab</h2>
+  <div class="sub" id="menuSub">Choose a topic to start</div>
+  <div class="menu-grid">
+    <div class="menu-card" onclick="openTopic('mirror')">
+      <div class="icon">🪞</div>
+      <div class="title" id="t1Title">Object in Concave &amp; Convex Mirror</div>
+      <div class="desc" id="t1Desc">Interactive ray diagram with 5 standard cases</div>
+    </div>
+    <div class="menu-card" onclick="openTopic('lens')">
+      <div class="icon">🔍</div>
+      <div class="title" id="t2Title">Thin Lenses (Convex &amp; Concave)</div>
+      <div class="desc" id="t2Desc">Ray diagram with focal points and 5 cases</div>
+    </div>
+    <div class="menu-card soon">
+      <div class="icon">💎</div>
+      <div class="title" id="t3Title">Total Internal Reflection</div>
+      <div class="desc" id="t3Desc">Critical angle &amp; optical fibers</div>
+      <div class="badge" id="soon1">Coming soon...</div>
+    </div>
+    <div class="menu-card soon">
+      <div class="icon">🌈</div>
+      <div class="title" id="t4Title">Dispersion &amp; Prisms</div>
+      <div class="desc" id="t4Desc">Light dispersion by a glass prism</div>
+      <div class="badge" id="soon2">Coming soon...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MIRROR SCREEN ==================== -->
+<div id="mirrorScreen" class="screen">
+  <div class="container">
+    <button class="back-btn" onclick="goBack()" id="backBtn1">← Back to menu</button>
+
+    <div class="controls">
+      <label for="mirrorType" id="lblMirror">Mirror type:</label>
+      <select id="mirrorType">
+        <option value="concave" id="optConcave">Concave</option>
+        <option value="convex" id="optConvex">Convex</option>
+      </select>
+
+      <label for="caseSelect" id="lblCase">Object position:</label>
+      <select id="caseSelect" onchange="applyCase()">
+        <option value="between_mirror_f" id="case1">Between mirror and F</option>
+        <option value="at_f" id="case2">At F</option>
+        <option value="between_f_c" id="case3" selected>Between F and C</option>
+        <option value="at_c" id="case4">At C</option>
+        <option value="beyond_c" id="case5">Beyond C</option>
+        <option value="manual" id="caseManual">Manual (custom do)</option>
+      </select>
+
+      <label for="R" id="lblR">Radius R:</label>
+      <input id="R" type="number" value="100" min="10" step="1" onchange="onRChange()">
+
+      <label for="ho" id="lblHo">Object height:</label>
+      <input id="ho" type="number" value="30" min="1" step="1">
+
+      <button onclick="drawMirror()" id="drawBtn">Draw</button>
     </div>
 
-    <!-- ============ MAIN MENU ============ -->
-    <div id="menuScreen">
-      <h2 id="menuTitle">Welcome to the Optics Lab</h2>
-      <div class="sub" id="menuSub">Choose a topic to start</div>
+    <div class="slider-row">
+      <label for="doSlider" id="lblDoSlider">Object distance:</label>
+      <input id="doSlider" type="range" min="5" max="300" value="75" step="1"
+             oninput="onSliderChange()">
+      <span class="val" id="doVal">75</span>
+    </div>
+    <div class="slider-hint" id="sliderHint"></div>
 
-      <div class="menu-grid">
-        <!-- Topic 1 (Active) -->
-        <div class="menu-card" onclick="openTopic('mirror')">
-          <div class="icon">🪞</div>
-          <div class="title" id="t1Title">
-            Object in Concave &amp; Convex Mirror
-          </div>
-          <div class="desc" id="t1Desc">
-            Interactive ray diagram with 5 standard cases
-          </div>
-        </div>
+    <canvas id="canvasMirror" width="1000" height="560"></canvas>
 
-        <!-- Coming Soon -->
-        <div class="menu-card soon">
-          <div class="icon">🔍</div>
-          <div class="title" id="t2Title">Refraction &amp; Lenses</div>
-          <div class="desc" id="t2Desc">Convex &amp; concave lenses</div>
-          <div class="badge" id="soon1">Coming soon...</div>
-        </div>
+    <div class="result" id="resultMirror"></div>
+  </div>
+</div>
 
-        <div class="menu-card soon">
-          <div class="icon">💎</div>
-          <div class="title" id="t3Title">Total Internal Reflection</div>
-          <div class="desc" id="t3Desc">
-            Critical angle &amp; optical fibers
-          </div>
-          <div class="badge" id="soon2">Coming soon...</div>
-        </div>
+<!-- ==================== LENS SCREEN ==================== -->
+<div id="lensScreen" class="screen">
+  <div class="container">
+    <button class="back-btn" onclick="goBack()" id="backBtn2">← Back to menu</button>
 
-        <div class="menu-card soon">
-          <div class="icon">🌈</div>
-          <div class="title" id="t4Title">Dispersion &amp; Prisms</div>
-          <div class="desc" id="t4Desc">Light dispersion by a glass prism</div>
-          <div class="badge" id="soon3">Coming soon...</div>
-        </div>
-      </div>
+    <div class="controls">
+      <span><label for="lensType" id="lblLens">Lens type:</label>
+        <select id="lensType">
+          <option value="convex" id="optLensConvex">Convex</option>
+          <option value="concave" id="optLensConcave">Concave</option>
+        </select></span>
+      <span><label for="lensCase" id="lblLensCase">Object position:</label>
+        <select id="lensCase">
+          <option value="in_f" id="lc1">Between lens and F</option>
+          <option value="at_f" id="lc2">At F</option>
+          <option value="f_2f" id="lc3" selected>Between F and 2F</option>
+          <option value="at_2f" id="lc4">At 2F</option>
+          <option value="beyond" id="lc5">Beyond 2F</option>
+          <option value="manual" id="lcManual">Manual</option>
+        </select></span>
+      <span><label for="lensF" id="lblLensF">Focal length f:</label>
+        <input id="lensF" type="number" value="50" min="10" max="500" step="1"></span>
+      <span><label for="lensHo" id="lblLensHo">Object height:</label>
+        <input id="lensHo" type="number" value="30" min="1" max="200" step="1"></span>
     </div>
 
-    <!-- ============ SIMULATOR SCREEN ============ -->
-    <div id="simScreen">
-      <div class="container">
-        <button class="back-btn" onclick="goBack()" id="backBtn">
-          ← Back to menu
-        </button>
+    <div class="slider-row">
+      <label for="lensDo" id="lblLensDo">Object distance:</label>
+      <input id="lensDo" type="range" min="5" max="200" value="75" step="1">
+      <span class="val" id="lensDoVal">75</span>
+    </div>
+    <div class="slider-hint" id="lensHint"></div>
 
-        <div class="controls">
-          <label for="mirrorType" id="lblMirror">Mirror type:</label>
-          <select id="mirrorType">
-            <option value="concave" id="optConcave">Concave</option>
-            <option value="convex" id="optConvex">Convex</option>
-          </select>
+    <canvas id="canvasLens" width="1000" height="560"></canvas>
 
-          <label for="caseSelect" id="lblCase">Object position:</label>
-          <select id="caseSelect" onchange="applyCase()">
-            <option value="between_mirror_f" id="case1">
-              Between mirror and F
-            </option>
-            <option value="at_f" id="case2">At F</option>
-            <option value="between_f_c" id="case3" selected>
-              Between F and C
-            </option>
-            <option value="at_c" id="case4">At C</option>
-            <option value="beyond_c" id="case5">Beyond C</option>
-            <option value="manual" id="caseManual">Manual (custom do)</option>
-          </select>
-
-          <label for="R" id="lblR">Radius R:</label>
-          <input
-            id="R"
-            type="number"
-            value="100"
-            min="10"
-            step="1"
-            onchange="onRChange()"
-          />
-
-          <label for="ho" id="lblHo">Object height:</label>
-          <input id="ho" type="number" value="30" min="1" step="1" />
-
-          <button onclick="draw()" id="drawBtn">Draw</button>
-        </div>
-
-        <div class="slider-row">
-          <label for="doSlider" id="lblDoSlider">Object distance:</label>
-          <input
-            id="doSlider"
-            type="range"
-            min="5"
-            max="300"
-            value="75"
-            step="1"
-            oninput="onSliderChange()"
-          />
-          <span class="val" id="doVal">75</span>
-        </div>
-        <div class="slider-hint" id="sliderHint">
-          Use mouse drag or ← → keys to move the object. You can also drag the
-          object directly on the canvas!
-        </div>
-
-        <canvas id="canvas" width="1000" height="560"></canvas>
-
-        <div class="result" id="result"></div>
-      </div>
+    <div class="legend">
+      <span><i style="background:darkorange"></i><span id="lrg1"></span></span>
+      <span><i style="background:purple"></i><span id="lrg2"></span></span>
+      <span><i style="background:crimson"></i><span id="lrg3"></span></span>
     </div>
 
-    <script>
-      // ==================== TRANSLATIONS ====================
-      const translations = {
-        en: {
-          siteTitle: "Optics Simulator",
-          langBtn: "فارسی",
-          menuTitle: "Welcome to the Optics Lab",
-          menuSub: "Choose a topic to start",
-          t1Title: "Object in Concave & Convex Mirror",
-          t1Desc: "Interactive ray diagram with 5 standard cases",
-          t2Title: "Refraction & Lenses",
-          t2Desc: "Convex & concave lenses",
-          t3Title: "Total Internal Reflection",
-          t3Desc: "Critical angle & optical fibers",
-          t4Title: "Dispersion & Prisms",
-          t4Desc: "Light dispersion by a glass prism",
-          soon: "Coming soon...",
-          backBtn: "← Back to menu",
+    <div class="result" id="resultLens"></div>
+  </div>
+</div>
 
-          lblMirror: "Mirror type:",
-          optConcave: "Concave",
-          optConvex: "Convex",
-          lblCase: "Object position:",
-          case1: "Between mirror and F",
-          case2: "At F",
-          case3: "Between F and C",
-          case4: "At C",
-          case5: "Beyond C",
-          caseManual: "Manual (custom do)",
-          lblR: "Radius R:",
-          lblHo: "Object height:",
-          lblDoSlider: "Object distance:",
-          sliderHint:
-            "Use mouse drag or ← → keys to move the object. You can also drag the object directly on the canvas!",
-          drawBtn: "Draw",
-          axis: "Principal axis",
-          pointP: "P",
-          pointF: "F",
-          pointC: "C",
-          object: "Object",
-          imageReal: "Image (real)",
-          imageVirtual: "Image (virtual)",
-          real: "real",
-          virtual: "virtual",
-          results: "Results",
-          di: "Image distance (di)",
-          m: "Magnification (m)",
-          ih: "Image height",
-          type: "Image type",
-          infoAtF:
-            "At F: reflected rays are parallel, so no finite image (di = ∞).",
-        },
-        fa: {
-          siteTitle: "شبیه‌ساز اپتیک",
-          langBtn: "English",
-          menuTitle: "به آزمایشگاه اپتیک خوش آمدید",
-          menuSub: "یک مبحث را برای شروع انتخاب کنید",
-          t1Title: "جسم در آینه مقعر و محدب",
-          t1Desc: "نمودار پرتو تعاملی با ۵ حالت استاندارد",
-          t2Title: "شکست و عدسی‌ها",
-          t2Desc: "عدسی‌های محدب و مقعر",
-          t3Title: "بازتاب کلی داخلی",
-          t3Desc: "زاویه بحرانی و فیبر نوری",
-          t4Title: "پاشندگی و منشور",
-          t4Desc: "پاشندگی نور در منشور شیشه‌ای",
-          soon: "به زودی...",
-          backBtn: "→ بازگشت به منو",
+<script>
+// ============================================================
+// SHARED
+// ============================================================
+let currentLang = 'en';
 
-          lblMirror: "نوع آینه:",
-          optConcave: "مقعر",
-          optConvex: "محدب",
-          lblCase: "موقعیت جسم:",
-          case1: "بین آینه و کانون",
-          case2: "روی کانون",
-          case3: "بین کانون و مرکز انحنا",
-          case4: "روی مرکز انحنا",
-          case5: "بعد از مرکز انحنا",
-          caseManual: "دستی (do دلخواه)",
-          lblR: "شعاع انحنا R:",
-          lblHo: "ارتفاع جسم:",
-          lblDoSlider: "فاصله جسم:",
-          sliderHint:
-            "با موس بکش یا با کلیدهای ← → جسم را حرکت بده. می‌توانی جسم را مستقیم روی نمودار هم بکشی!",
-          drawBtn: "رسم",
-          axis: "محور اصلی",
-          pointP: "P",
-          pointF: "F",
-          pointC: "C",
-          object: "جسم",
-          imageReal: "تصویر (حقیقی)",
-          imageVirtual: "تصویر (مجازی)",
-          real: "حقیقی",
-          virtual: "مجازی",
-          results: "نتایج",
-          di: "فاصله تصویر (di)",
-          m: "بزرگنمایی (m)",
-          ih: "ارتفاع تصویر",
-          type: "نوع تصویر",
-          infoAtF:
-            "روی کانون: پرتوهای بازتابی موازی می‌شوند؛ تصویر در بی‌نهایت (di = ∞).",
-        },
-      };
+function setDocumentLang(l) {
+  const isFa = l === 'fa';
+  document.body.classList.toggle('rtl', isFa);
+  document.documentElement.lang = isFa ? 'fa' : 'en';
+}
 
-      let currentLang = "en";
-      function t(k) {
-        return translations[currentLang][k];
-      }
+// ============================================================
+// NAVIGATION
+// ============================================================
+function openTopic(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  if (id === 'mirror') {
+    document.getElementById('mirrorScreen').classList.add('active');
+    setTimeout(() => onRChange(), 50);
+  } else if (id === 'lens') {
+    document.getElementById('lensScreen').classList.add('active');
+    setTimeout(() => { applyLensTranslations(); applyLensCase(); }, 50);
+  }
+}
+function goBack() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('menuScreen').classList.add('active');
+}
+function toggleLang() {
+  currentLang = (currentLang === 'en') ? 'fa' : 'en';
+  setDocumentLang(currentLang);
+  applyAllTranslations();
+  // redraw whichever active
+  if (document.getElementById('mirrorScreen').classList.contains('active')) {
+    drawMirror();
+  }
+  if (document.getElementById('lensScreen').classList.contains('active')) {
+    drawLens();
+  }
+}
 
-      function applyTranslations() {
-        const isFa = currentLang === "fa";
-        document.body.classList.toggle("rtl", isFa);
-        document.documentElement.lang = isFa ? "fa" : "en";
+// ============================================================
+// TRANSLATIONS (menu + mirror + lens)
+// ============================================================
+const T = {
+  en: {
+    siteTitle: "Optics Simulator", langBtn: "فارسی",
+    menuTitle: "Welcome to the Optics Lab",
+    menuSub: "Choose a topic to start",
+    t1Title: "Object in Concave & Convex Mirror",
+    t1Desc: "Interactive ray diagram with 5 standard cases",
+    t2Title: "Thin Lenses (Convex & Concave)",
+    t2Desc: "Ray diagram with focal points and 5 cases",
+    t3Title: "Total Internal Reflection",
+    t3Desc: "Critical angle & optical fibers",
+    t4Title: "Dispersion & Prisms",
+    t4Desc: "Light dispersion by a glass prism",
+    soon: "Coming soon...",
+    backBtn: "← Back to menu",
 
-        // Map element IDs -> translation keys
-        const map = {
-          siteTitle: "siteTitle",
-          langBtn: "langBtn",
-          menuTitle: "menuTitle",
-          menuSub: "menuSub",
-          t1Title: "t1Title",
-          t1Desc: "t1Desc",
-          t2Title: "t2Title",
-          t2Desc: "t2Desc",
-          t3Title: "t3Title",
-          t3Desc: "t3Desc",
-          t4Title: "t4Title",
-          t4Desc: "t4Desc",
-          soon1: "soon",
-          soon2: "soon",
-          soon3: "soon",
-          backBtn: "backBtn",
-          lblMirror: "lblMirror",
-          optConcave: "optConcave",
-          optConvex: "optConvex",
-          lblCase: "lblCase",
-          case1: "case1",
-          case2: "case2",
-          case3: "case3",
-          case4: "case4",
-          case5: "case5",
-          caseManual: "caseManual",
-          lblR: "lblR",
-          lblHo: "lblHo",
-          lblDoSlider: "lblDoSlider",
-          sliderHint: "sliderHint",
-          drawBtn: "drawBtn",
-        };
-        for (const id in map) {
-          const el = document.getElementById(id);
-          if (el) el.textContent = t(map[id]);
-        }
-      }
+    /* Mirror */
+    lblMirror: "Mirror type:", optConcave: "Concave", optConvex: "Convex",
+    lblCase: "Object position:",
+    case1: "Between mirror and F", case2: "At F", case3: "Between F and C",
+    case4: "At C", case5: "Beyond C", caseManual: "Manual (custom do)",
+    lblR: "Radius R:", lblHo: "Object height:",
+    lblDoSlider: "Object distance:",
+    sliderHint: "Use mouse drag or ← → keys to move the object. You can also drag the object directly on the canvas!",
+    drawBtn: "Draw",
+    axis: "Principal axis",
+    pointP: "P", pointF: "F", pointC: "C",
+    object: "Object",
+    imageReal: "Image (real)", imageVirtual: "Image (virtual)",
+    real: "real", virtual: "virtual",
+    results: "Results",
+    di: "Image distance (di)", m: "Magnification (m)",
+    ih: "Image height", type: "Image type",
+    infoAtF: "At F: reflected rays are parallel, so no finite image (di = ∞).",
 
-      function toggleLang() {
-        currentLang = currentLang === "en" ? "fa" : "en";
-        applyTranslations();
-        if (document.getElementById("simScreen").style.display === "block") {
-          draw();
-        }
-      }
+    /* Lens */
+    lblLens: "Lens type:", optLensConvex: "Convex (converging)", optLensConcave: "Concave (diverging)",
+    lblLensCase: "Object position:",
+    lc1: "Between lens and F", lc2: "At F", lc3: "Between F and 2F",
+    lc4: "At 2F", lc5: "Beyond 2F", lcManual: "Manual",
+    lblLensF: "Focal length f:", lblLensHo: "Object height:",
+    lblLensDo: "Object distance:",
+    lensHint: "Drag the tip of the object on the diagram, or use the slider and ← → keys (Shift moves by 10).",
+    lrg1: "Parallel ray", lrg2: "Ray through optical center", lrg3: "Focal ray (leaves parallel)",
+    lensResults: "Results",
+    ldi: "Image distance (di)", lm: "Magnification (m)", lih: "Image height",
+    ltype: "Image", lupright: "upright", linverted: "inverted",
+    lbigger: "magnified", lsmaller: "diminished", lsame: "same size",
+    linf: "Object at F: the outgoing rays are parallel, so the image is at infinity.",
+    loff: "The image is outside the diagram.",
+    lsign: "Sign convention: f is positive for convex, negative for concave. Positive di means a real image (far side); negative di means virtual (object side). Negative m means inverted."
+  },
+  fa: {
+    siteTitle: "شبیه‌ساز اپتیک", langBtn: "English",
+    menuTitle: "به آزمایشگاه اپتیک خوش آمدید",
+    menuSub: "یک مبحث را برای شروع انتخاب کنید",
+    t1Title: "جسم در آینه مقعر و محدب",
+    t1Desc: "نمودار پرتو تعاملی با ۵ حالت استاندارد",
+    t2Title: "عدسی‌های نازک (محدب و مقعر)",
+    t2Desc: "نمودار پرتو با کانون‌ها و ۵ حالت",
+    t3Title: "بازتاب کلی داخلی",
+    t3Desc: "زاویه بحرانی و فیبر نوری",
+    t4Title: "پاشندگی و منشور",
+    t4Desc: "پاشندگی نور در منشور شیشه‌ای",
+    soon: "به زودی...",
+    backBtn: "→ بازگشت به منو",
 
-      // ==================== NAVIGATION ====================
-      function openTopic(id) {
-        if (id !== "mirror") return; // only mirror is active for now
-        document.getElementById("menuScreen").style.display = "none";
-        document.getElementById("simScreen").style.display = "block";
-        setTimeout(() => onRChange(), 50);
-      }
+    /* Mirror */
+    lblMirror: "نوع آینه:", optConcave: "مقعر", optConvex: "محدب",
+    lblCase: "موقعیت جسم:",
+    case1: "بین آینه و کانون", case2: "روی کانون", case3: "بین کانون و مرکز انحنا",
+    case4: "روی مرکز انحنا", case5: "بعد از مرکز انحنا", caseManual: "دستی (do دلخواه)",
+    lblR: "شعاع انحنا R:", lblHo: "ارتفاع جسم:",
+    lblDoSlider: "فاصله جسم:",
+    sliderHint: "با موس بکش یا با کلیدهای ← → جسم را حرکت بده. می‌توانی جسم را مستقیم روی نمودار هم بکشی!",
+    drawBtn: "رسم",
+    axis: "محور اصلی",
+    pointP: "P", pointF: "F", pointC: "C",
+    object: "جسم",
+    imageReal: "تصویر (حقیقی)", imageVirtual: "تصویر (مجازی)",
+    real: "حقیقی", virtual: "مجازی",
+    results: "نتایج",
+    di: "فاصله تصویر (di)", m: "بزرگنمایی (m)",
+    ih: "ارتفاع تصویر", type: "نوع تصویر",
+    infoAtF: "روی کانون: پرتوهای بازتابی موازی می‌شوند؛ تصویر در بی‌نهایت (di = ∞).",
 
-      function goBack() {
-        document.getElementById("simScreen").style.display = "none";
-        document.getElementById("menuScreen").style.display = "block";
-      }
+    /* Lens */
+    lblLens: "نوع عدسی:", optLensConvex: "محدب (همگرا)", optLensConcave: "مقعر (واگرا)",
+    lblLensCase: "موقعیت جسم:",
+    lc1: "بین عدسی و کانون", lc2: "روی کانون", lc3: "بین F و 2F",
+    lc4: "روی 2F", lc5: "دورتر از 2F", lcManual: "دستی",
+    lblLensF: "فاصلهٔ کانونی f:", lblLensHo: "ارتفاع جسم:",
+    lblLensDo: "فاصلهٔ جسم:",
+    lensHint: "نوک جسم را روی نمودار بکش، یا از نوار لغزنده و کلیدهای ← → استفاده کن (با Shift ده‌تا ده‌تا).",
+    lrg1: "پرتو موازی محور", lrg2: "پرتو گذرنده از مرکز نوری", lrg3: "پرتو کانونی (موازی خارج می‌شود)",
+    lensResults: "نتایج",
+    ldi: "فاصلهٔ تصویر (di)", lm: "بزرگنمایی (m)", lih: "ارتفاع تصویر",
+    ltype: "ویژگی تصویر", lupright: "مستقیم", linverted: "وارونه",
+    lbigger: "بزرگ‌تر از جسم", lsmaller: "کوچک‌تر از جسم", lsame: "هم‌اندازهٔ جسم",
+    linf: "جسم روی کانون است: پرتوهای خروجی موازی‌اند و تصویر در بی‌نهایت تشکیل می‌شود.",
+    loff: "تصویر بیرون از محدودهٔ نمودار است.",
+    lsign: "قرارداد علامت: برای عدسی محدب f مثبت و برای مقعر منفی است؛ di مثبت یعنی تصویر حقیقی (آن‌سوی عدسی) و di منفی یعنی مجازی (سمت جسم). m منفی یعنی وارونه."
+  }
+};
+function t(k) { return T[currentLang][k]; }
 
-      // ==================== SIMULATOR LOGIC ====================
-      function applyCase() {
-        const R = parseFloat(document.getElementById("R").value);
-        const f = R / 2;
-        const c = document.getElementById("caseSelect").value;
-        const slider = document.getElementById("doSlider");
+function applyAllTranslations() {
+  const map = {
+    siteTitle: 'siteTitle', langBtn: 'langBtn',
+    menuTitle: 'menuTitle', menuSub: 'menuSub',
+    t1Title: 't1Title', t1Desc: 't1Desc',
+    t2Title: 't2Title', t2Desc: 't2Desc',
+    t3Title: 't3Title', t3Desc: 't3Desc',
+    t4Title: 't4Title', t4Desc: 't4Desc',
+    soon1: 'soon', soon2: 'soon',
+    backBtn1: 'backBtn', backBtn2: 'backBtn',
 
-        if (c === "between_mirror_f") slider.value = (f * 0.5).toFixed(0);
-        else if (c === "at_f") slider.value = f.toFixed(0);
-        else if (c === "between_f_c") slider.value = (f * 1.5).toFixed(0);
-        else if (c === "at_c") slider.value = R.toFixed(0);
-        else if (c === "beyond_c") slider.value = (R * 1.6).toFixed(0);
+    lblMirror: 'lblMirror', optConcave: 'optConcave', optConvex: 'optConvex',
+    lblCase: 'lblCase', case1: 'case1', case2: 'case2', case3: 'case3',
+    case4: 'case4', case5: 'case5', caseManual: 'caseManual',
+    lblR: 'lblR', lblHo: 'lblHo', lblDoSlider: 'lblDoSlider',
+    sliderHint: 'sliderHint', drawBtn: 'drawBtn',
 
-        document.getElementById("doVal").textContent = slider.value;
-        draw();
-      }
+    lblLens: 'lblLens', optLensConvex: 'optLensConvex', optLensConcave: 'optLensConcave',
+    lblLensCase: 'lblLensCase',
+    lc1: 'lc1', lc2: 'lc2', lc3: 'lc3', lc4: 'lc4', lc5: 'lc5', lcManual: 'lcManual',
+    lblLensF: 'lblLensF', lblLensHo: 'lblLensHo', lblLensDo: 'lblLensDo',
+    lensHint: 'lensHint',
+    lrg1: 'lrg1', lrg2: 'lrg2', lrg3: 'lrg3'
+  };
+  for (const id in map) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t(map[id]);
+  }
+}
+function applyLensTranslations() { /* handled by applyAllTranslations */ }
 
-      function onRChange() {
-        const R = parseFloat(document.getElementById("R").value);
-        const slider = document.getElementById("doSlider");
-        slider.max = Math.max(300, Math.round(R * 3));
-        applyCase();
-      }
+// ============================================================
+// MIRROR SIMULATOR (from previous version)
+// ============================================================
+function applyCase() {
+  const R = parseFloat(document.getElementById('R').value);
+  const f = R / 2;
+  const c = document.getElementById('caseSelect').value;
+  const slider = document.getElementById('doSlider');
+  if (c === 'between_mirror_f')      slider.value = (f * 0.5).toFixed(0);
+  else if (c === 'at_f')             slider.value = f.toFixed(0);
+  else if (c === 'between_f_c')      slider.value = (f * 1.5).toFixed(0);
+  else if (c === 'at_c')             slider.value = R.toFixed(0);
+  else if (c === 'beyond_c')         slider.value = (R * 1.6).toFixed(0);
+  document.getElementById('doVal').textContent = slider.value;
+  drawMirror();
+}
+function onRChange() {
+  const R = parseFloat(document.getElementById('R').value);
+  const slider = document.getElementById('doSlider');
+  slider.max = Math.max(300, Math.round(R * 3));
+  applyCase();
+}
+function onSliderChange() {
+  const val = document.getElementById('doSlider').value;
+  document.getElementById('doVal').textContent = val;
+  document.getElementById('caseSelect').value = 'manual';
+  drawMirror();
+}
 
-      function onSliderChange() {
-        const val = document.getElementById("doSlider").value;
-        document.getElementById("doVal").textContent = val;
-        document.getElementById("caseSelect").value = "manual";
-        draw();
-      }
+const canvasMirror = document.getElementById('canvasMirror');
+const ctxM = canvasMirror.getContext('2d');
+let worldM = { xmin: -250, xmax: 250, ymin: -120, ymax: 120 };
+let currentXObjM = -75;
 
-      const canvas = document.getElementById("canvas");
-      const ctx = canvas.getContext("2d");
+function autoWorldM(R, do_) {
+  const span = Math.max(R * 2.5, do_ * 1.6, 250);
+  worldM = { xmin: -span * 0.85, xmax: span * 0.45,
+             ymin: -Math.max(R, 120), ymax: Math.max(R, 120) };
+}
+function toPxM(x, y) {
+  const W = canvasMirror.width, H = canvasMirror.height;
+  return [(x - worldM.xmin) / (worldM.xmax - worldM.xmin) * W,
+          H - (y - worldM.ymin) / (worldM.ymax - worldM.ymin) * H];
+}
+function fromPxM(px, py) {
+  const W = canvasMirror.width, H = canvasMirror.height;
+  return [worldM.xmin + (px / W) * (worldM.xmax - worldM.xmin),
+          worldM.ymin + ((H - py) / H) * (worldM.ymax - worldM.ymin)];
+}
+function drawLineM(x1, y1, x2, y2, color, width=2, dash=[]) {
+  const [px1, py1] = toPxM(x1, y1), [px2, py2] = toPxM(x2, y2);
+  ctxM.save(); ctxM.strokeStyle = color; ctxM.lineWidth = width; ctxM.setLineDash(dash);
+  ctxM.beginPath(); ctxM.moveTo(px1, py1); ctxM.lineTo(px2, py2); ctxM.stroke(); ctxM.restore();
+}
+function drawDotM(x, y, color, r=5) {
+  const [px, py] = toPxM(x, y);
+  ctxM.fillStyle = color; ctxM.beginPath(); ctxM.arc(px, py, r, 0, 2*Math.PI); ctxM.fill();
+}
+function drawTextM(text, x, y, color='black', size=13) {
+  const [px, py] = toPxM(x, y);
+  ctxM.fillStyle = color; ctxM.font = size + 'px Arial, Tahoma';
+  ctxM.textAlign = 'center'; ctxM.fillText(text, px, py);
+}
+function intersectMirror(x0, y0, x1, y1, Cx, R) {
+  const dx = x1 - x0, dy = y1 - y0;
+  const A = dx*dx + dy*dy;
+  const B = 2 * (dx*(x0 - Cx) + dy*y0);
+  const C = (x0 - Cx)*(x0 - Cx) + y0*y0 - R*R;
+  const disc = B*B - 4*A*C;
+  if (disc < 0) return [0, y0];
+  const sq = Math.sqrt(disc);
+  const t1 = (-B + sq) / (2*A), t2 = (-B - sq) / (2*A);
+  const pts = [[x0 + t1*dx, y0 + t1*dy], [x0 + t2*dx, y0 + t2*dy]];
+  pts.sort((a,b) => Math.abs(a[0]) - Math.abs(b[0]));
+  return pts[0];
+}
 
-      let world = { xmin: -250, xmax: 250, ymin: -120, ymax: 120 };
-      let currentXObj = -75;
+function drawMirror() {
+  const mirrorType = document.getElementById('mirrorType').value;
+  const R  = parseFloat(document.getElementById('R').value);
+  const do_ = parseFloat(document.getElementById('doSlider').value);
+  const ho = parseFloat(document.getElementById('ho').value);
+  const caseVal = document.getElementById('caseSelect').value;
 
-      function autoWorld(R, do_) {
-        const span = Math.max(R * 2.5, do_ * 1.6, 250);
-        world = {
-          xmin: -span * 0.85,
-          xmax: span * 0.45,
-          ymin: -Math.max(R, 120),
-          ymax: Math.max(R, 120),
-        };
-      }
+  autoWorldM(R, do_);
+  ctxM.clearRect(0, 0, canvasMirror.width, canvasMirror.height);
 
-      function toPx(x, y) {
-        const W = canvas.width,
-          H = canvas.height;
-        const px = ((x - world.xmin) / (world.xmax - world.xmin)) * W;
-        const py = H - ((y - world.ymin) / (world.ymax - world.ymin)) * H;
-        return [px, py];
-      }
-      function fromPx(px, py) {
-        const W = canvas.width,
-          H = canvas.height;
-        const x = world.xmin + (px / W) * (world.xmax - world.xmin);
-        const y = world.ymin + ((H - py) / H) * (world.ymax - world.ymin);
-        return [x, y];
-      }
+  ctxM.strokeStyle = '#eee'; ctxM.lineWidth = 1;
+  const stepX = Math.max(50, Math.round((worldM.xmax - worldM.xmin) / 10 / 50) * 50);
+  for (let x = Math.ceil(worldM.xmin/stepX)*stepX; x <= worldM.xmax; x += stepX) {
+    const [px] = toPxM(x, 0);
+    ctxM.beginPath(); ctxM.moveTo(px, 0); ctxM.lineTo(px, canvasMirror.height); ctxM.stroke();
+  }
+  for (let y = Math.ceil(worldM.ymin/50)*50; y <= worldM.ymax; y += 50) {
+    const [, py] = toPxM(0, y);
+    ctxM.beginPath(); ctxM.moveTo(0, py); ctxM.lineTo(canvasMirror.width, py); ctxM.stroke();
+  }
 
-      function drawLine(x1, y1, x2, y2, color, width = 2, dash = []) {
-        const [px1, py1] = toPx(x1, y1);
-        const [px2, py2] = toPx(x2, y2);
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = width;
-        ctx.setLineDash(dash);
-        ctx.beginPath();
-        ctx.moveTo(px1, py1);
-        ctx.lineTo(px2, py2);
-        ctx.stroke();
-        ctx.restore();
-      }
-      function drawDot(x, y, color, r = 5) {
-        const [px, py] = toPx(x, y);
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.arc(px, py, r, 0, 2 * Math.PI);
-        ctx.fill();
-      }
-      function drawText(text, x, y, color = "black", size = 13) {
-        const [px, py] = toPx(x, y);
-        ctx.fillStyle = color;
-        ctx.font = size + "px Arial, Tahoma";
-        ctx.textAlign = "center";
-        ctx.fillText(text, px, py);
-      }
+  drawLineM(worldM.xmin, 0, worldM.xmax, 0, '#999', 1, [6,4]);
 
-      function intersectMirror(x0, y0, x1, y1, Cx, R) {
-        const dx = x1 - x0,
-          dy = y1 - y0;
-        const A = dx * dx + dy * dy;
-        const B = 2 * (dx * (x0 - Cx) + dy * y0);
-        const C = (x0 - Cx) * (x0 - Cx) + y0 * y0 - R * R;
-        const disc = B * B - 4 * A * C;
-        if (disc < 0) return [0, y0];
-        const sq = Math.sqrt(disc);
-        const t1 = (-B + sq) / (2 * A);
-        const t2 = (-B - sq) / (2 * A);
-        const pts = [
-          [x0 + t1 * dx, y0 + t1 * dy],
-          [x0 + t2 * dx, y0 + t2 * dy],
-        ];
-        pts.sort((a, b) => Math.abs(a[0]) - Math.abs(b[0]));
-        return pts[0];
-      }
+  const f = R / 2;
+  let Cx, Fx, thetaStart, thetaEnd;
+  if (mirrorType === 'concave') {
+    Cx = -R; Fx = -f; thetaStart = -30*Math.PI/180; thetaEnd = 30*Math.PI/180;
+  } else {
+    Cx = R; Fx = f; thetaStart = 150*Math.PI/180; thetaEnd = 210*Math.PI/180;
+  }
 
-      function draw() {
-        const mirrorType = document.getElementById("mirrorType").value;
-        const R = parseFloat(document.getElementById("R").value);
-        const do_ = parseFloat(document.getElementById("doSlider").value);
-        const ho = parseFloat(document.getElementById("ho").value);
-        const caseVal = document.getElementById("caseSelect").value;
+  ctxM.strokeStyle = 'navy'; ctxM.lineWidth = 3; ctxM.beginPath();
+  const N = 100;
+  for (let i = 0; i <= N; i++) {
+    const tt = thetaStart + (thetaEnd - thetaStart) * i / N;
+    const x = Cx + R * Math.cos(tt), y = R * Math.sin(tt);
+    const [px, py] = toPxM(x, y);
+    if (i === 0) ctxM.moveTo(px, py); else ctxM.lineTo(px, py);
+  }
+  ctxM.stroke();
 
-        autoWorld(R, do_);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawDotM(0, 0, 'black', 6); drawDotM(Fx, 0, 'red', 6); drawDotM(Cx, 0, 'green', 6);
+  drawTextM(t('pointP'), 0, -12, 'black');
+  drawTextM(t('pointF'), Fx, -15, 'red');
+  drawTextM(t('pointC'), Cx, -15, 'green');
 
-        // Grid
-        ctx.strokeStyle = "#eee";
-        ctx.lineWidth = 1;
-        const stepX = Math.max(
-          50,
-          Math.round((world.xmax - world.xmin) / 10 / 50) * 50,
-        );
-        for (
-          let x = Math.ceil(world.xmin / stepX) * stepX;
-          x <= world.xmax;
-          x += stepX
-        ) {
-          const [px] = toPx(x, 0);
-          ctx.beginPath();
-          ctx.moveTo(px, 0);
-          ctx.lineTo(px, canvas.height);
-          ctx.stroke();
-        }
-        for (
-          let y = Math.ceil(world.ymin / 50) * 50;
-          y <= world.ymax;
-          y += 50
-        ) {
-          const [, py] = toPx(0, y);
-          ctx.beginPath();
-          ctx.moveTo(0, py);
-          ctx.lineTo(canvas.width, py);
-          ctx.stroke();
-        }
+  const xObj = -do_, yObj = ho;
+  currentXObjM = xObj;
+  drawLineM(xObj, 0, xObj, yObj, 'black', 3);
+  drawDotM(xObj, yObj, 'black', 4);
+  ctxM.save(); ctxM.strokeStyle = '#00bcd4'; ctxM.lineWidth = 2; ctxM.setLineDash([4,3]);
+  const [hx, hy] = toPxM(xObj, yObj);
+  ctxM.beginPath(); ctxM.arc(hx, hy, 12, 0, 2*Math.PI); ctxM.stroke(); ctxM.restore();
+  drawTextM(t('object'), xObj - 15, yObj + 10, 'black');
 
-        drawLine(world.xmin, 0, world.xmax, 0, "#999", 1, [6, 4]);
+  const fm = (mirrorType === 'concave') ? R/2 : -R/2;
+  const denom = (1/fm) - (1/do_);
+  const di = (denom !== 0) ? 1/denom : Infinity;
+  const m = -di / do_;
+  const ih = m * ho;
+  const xImg = -di;
 
-        const f = R / 2;
-        let Cx, Fx, thetaStart, thetaEnd;
-        if (mirrorType === "concave") {
-          Cx = -R;
-          Fx = -f;
-          thetaStart = (-30 * Math.PI) / 180;
-          thetaEnd = (30 * Math.PI) / 180;
-        } else {
-          Cx = R;
-          Fx = f;
-          thetaStart = (150 * Math.PI) / 180;
-          thetaEnd = (210 * Math.PI) / 180;
-        }
+  const hit1 = intersectMirror(xObj, yObj, 0, yObj, Cx, R);
+  drawLineM(xObj, yObj, hit1[0], hit1[1], 'darkorange', 2);
+  let yImg1;
+  if (Math.abs(hit1[0] - Fx) > 1e-9) {
+    const t1 = (xImg - hit1[0]) / (Fx - hit1[0]);
+    yImg1 = hit1[1] + t1 * (0 - hit1[1]);
+  } else yImg1 = hit1[1];
+  drawLineM(hit1[0], hit1[1], xImg, yImg1, 'darkorange', 2);
 
-        // Arc
-        ctx.strokeStyle = "navy";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        const N = 100;
-        for (let i = 0; i <= N; i++) {
-          const tt = thetaStart + ((thetaEnd - thetaStart) * i) / N;
-          const x = Cx + R * Math.cos(tt);
-          const y = R * Math.sin(tt);
-          const [px, py] = toPx(x, y);
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
+  const hit2 = intersectMirror(xObj, yObj, Fx, 0, Cx, R);
+  drawLineM(xObj, yObj, hit2[0], hit2[1], 'crimson', 2);
+  drawLineM(hit2[0], hit2[1], xImg, hit2[1], 'crimson', 2);
 
-        drawDot(0, 0, "black", 6);
-        drawDot(Fx, 0, "red", 6);
-        drawDot(Cx, 0, "green", 6);
-        drawText(t("pointP"), 0, -12, "black");
-        drawText(t("pointF"), Fx, -15, "red");
-        drawText(t("pointC"), Cx, -15, "green");
+  const hit3 = intersectMirror(xObj, yObj, Cx, 0, Cx, R);
+  drawLineM(xObj, yObj, hit3[0], hit3[1], 'purple', 2);
+  let yImg3;
+  if (Math.abs(hit3[0] - Cx) > 1e-9) {
+    const t3 = (xImg - hit3[0]) / (Cx - hit3[0]);
+    yImg3 = hit3[1] + t3 * (0 - hit3[1]);
+  } else yImg3 = hit3[1];
+  drawLineM(hit3[0], hit3[1], xImg, yImg3, 'purple', 2);
 
-        const xObj = -do_,
-          yObj = ho;
-        currentXObj = xObj;
+  const isVirtual = (mirrorType === 'convex') || (di < 0) || !isFinite(di);
+  if (isVirtual && isFinite(xImg)) {
+    drawLineM(hit1[0], hit1[1], xImg, yImg1, 'darkorange', 1.5, [5,4]);
+    drawLineM(hit2[0], hit2[1], xImg, hit2[1], 'crimson', 1.5, [5,4]);
+    drawLineM(hit3[0], hit3[1], xImg, yImg3, 'purple', 1.5, [5,4]);
+  }
 
-        drawLine(xObj, 0, xObj, yObj, "black", 3);
-        drawDot(xObj, yObj, "black", 4);
+  const kindKey = isVirtual ? 'virtual' : 'real';
+  const kindLabel = isVirtual ? t('imageVirtual') : t('imageReal');
 
-        // Highlight handle
-        ctx.save();
-        const [hx, hy] = toPx(xObj, yObj);
-        ctx.strokeStyle = "#00bcd4";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath();
-        ctx.arc(hx, hy, 12, 0, 2 * Math.PI);
-        ctx.stroke();
-        ctx.restore();
+  if (isFinite(xImg)) {
+    drawLineM(xImg, 0, xImg, ih, 'blue', 3);
+    drawDotM(xImg, ih, 'blue', 4);
+    drawTextM(kindLabel, xImg, ih + (ih >= 0 ? 15 : -20), 'blue');
+  } else {
+    drawTextM("di = ∞", 0, worldM.ymin + 30, 'blue', 14);
+  }
+  drawTextM(t('axis'), 0, worldM.ymin + 10, '#666', 12);
 
-        drawText(t("object"), xObj - 15, yObj + 10, "black");
+  const diText = isFinite(di) ? di.toFixed(2) : "∞";
+  const mText  = isFinite(m)  ? m.toFixed(2)  : "∞";
+  const ihText = isFinite(ih) ? ih.toFixed(2) : "∞";
+  let extra = '';
+  if (caseVal === 'at_f' || Math.abs(do_ - f) < 1e-6) extra = `<div class="case-info">${t('infoAtF')}</div>`;
 
-        // Image calc
-        const fm = mirrorType === "concave" ? R / 2 : -R / 2;
-        const denom = 1 / fm - 1 / do_;
-        const di = denom !== 0 ? 1 / denom : Infinity;
-        const m = -di / do_;
-        const ih = m * ho;
-        const xImg = -di;
-
-        // Ray 1
-        const hit1 = intersectMirror(xObj, yObj, 0, yObj, Cx, R);
-        drawLine(xObj, yObj, hit1[0], hit1[1], "darkorange", 2);
-        let yImg1;
-        if (Math.abs(hit1[0] - Fx) > 1e-9) {
-          const t1 = (xImg - hit1[0]) / (Fx - hit1[0]);
-          yImg1 = hit1[1] + t1 * (0 - hit1[1]);
-        } else yImg1 = hit1[1];
-        drawLine(hit1[0], hit1[1], xImg, yImg1, "darkorange", 2);
-
-        // Ray 2
-        const hit2 = intersectMirror(xObj, yObj, Fx, 0, Cx, R);
-        drawLine(xObj, yObj, hit2[0], hit2[1], "crimson", 2);
-        drawLine(hit2[0], hit2[1], xImg, hit2[1], "crimson", 2);
-
-        // Ray 3
-        const hit3 = intersectMirror(xObj, yObj, Cx, 0, Cx, R);
-        drawLine(xObj, yObj, hit3[0], hit3[1], "purple", 2);
-        let yImg3;
-        if (Math.abs(hit3[0] - Cx) > 1e-9) {
-          const t3 = (xImg - hit3[0]) / (Cx - hit3[0]);
-          yImg3 = hit3[1] + t3 * (0 - hit3[1]);
-        } else yImg3 = hit3[1];
-        drawLine(hit3[0], hit3[1], xImg, yImg3, "purple", 2);
-
-        // Virtual dashed
-        const isVirtual = mirrorType === "convex" || di < 0 || !isFinite(di);
-        if (isVirtual && isFinite(xImg)) {
-          drawLine(hit1[0], hit1[1], xImg, yImg1, "darkorange", 1.5, [5, 4]);
-          drawLine(hit2[0], hit2[1], xImg, hit2[1], "crimson", 1.5, [5, 4]);
-          drawLine(hit3[0], hit3[1], xImg, yImg3, "purple", 1.5, [5, 4]);
-        }
-
-        const kindKey = isVirtual ? "virtual" : "real";
-        const kindLabel = isVirtual ? t("imageVirtual") : t("imageReal");
-
-        if (isFinite(xImg)) {
-          drawLine(xImg, 0, xImg, ih, "blue", 3);
-          drawDot(xImg, ih, "blue", 4);
-          drawText(kindLabel, xImg, ih + (ih >= 0 ? 15 : -20), "blue");
-        } else {
-          drawText("di = ∞ (rays parallel)", 0, world.ymin + 30, "blue", 14);
-        }
-
-        drawText(t("axis"), 0, world.ymin + 10, "#666", 12);
-
-        const diText = isFinite(di) ? di.toFixed(2) : "∞";
-        const mText = isFinite(m) ? m.toFixed(2) : "∞";
-        const ihText = isFinite(ih) ? ih.toFixed(2) : "∞";
-        let extra = "";
-        if (caseVal === "at_f" || Math.abs(do_ - f) < 1e-6) {
-          extra = `<div class="case-info">${t("infoAtF")}</div>`;
-        }
-
-        document.getElementById("result").innerHTML =
-          `<b>${t("results")}</b><br>
-     ${t("di")}: <b>${diText}</b><br>
-     ${t("m")}: <b>${mText}</b><br>
-     ${t("ih")}: <b>${ihText}</b><br>
-     ${t("type")}: <b>${t(kindKey)}</b>
+  document.getElementById('resultMirror').innerHTML =
+    `<b>${t('results')}</b><br>
+     ${t('di')}: <b class="num">${diText}</b><br>
+     ${t('m')}: <b class="num">${mText}</b><br>
+     ${t('ih')}: <b class="num">${ihText}</b><br>
+     ${t('type')}: <b>${t(kindKey)}</b>
      ${extra}`;
-      }
+}
 
-      // ==================== MOUSE DRAG ====================
-      let dragging = false;
-      canvas.addEventListener("mousedown", (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const px = e.clientX - rect.left;
-        const py = e.clientY - rect.top;
-        const [wx, wy] = fromPx(px, py);
-        const ho = parseFloat(document.getElementById("ho").value);
-        if (Math.abs(wx - currentXObj) < 25 && Math.abs(wy - ho) < 25) {
-          dragging = true;
-          canvas.style.cursor = "grabbing";
-        }
-      });
-      canvas.addEventListener("mousemove", (e) => {
-        if (!dragging) return;
-        const rect = canvas.getBoundingClientRect();
-        const px = e.clientX - rect.left;
-        const [wx] = fromPx(px, 0);
-        let newDo = -wx;
-        if (newDo < 5) newDo = 5;
-        const slider = document.getElementById("doSlider");
-        const maxVal = parseFloat(slider.max);
-        if (newDo > maxVal) newDo = maxVal;
-        slider.value = Math.round(newDo);
-        document.getElementById("doVal").textContent = slider.value;
-        document.getElementById("caseSelect").value = "manual";
-        draw();
-      });
-      canvas.addEventListener("mouseup", () => {
-        dragging = false;
-        canvas.style.cursor = "grab";
-      });
-      canvas.addEventListener("mouseleave", () => {
-        dragging = false;
-        canvas.style.cursor = "grab";
-      });
+// Mouse drag on mirror canvas
+let draggingM = false;
+canvasMirror.addEventListener('mousedown', (e) => {
+  const rect = canvasMirror.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * canvasMirror.width / rect.width;
+  const py = (e.clientY - rect.top) * canvasMirror.height / rect.height;
+  const [wx, wy] = fromPxM(px, py);
+  const ho = parseFloat(document.getElementById('ho').value);
+  if (Math.abs(wx - currentXObjM) < 25 && Math.abs(wy - ho) < 25) {
+    draggingM = true; canvasMirror.style.cursor = 'grabbing';
+  }
+});
+canvasMirror.addEventListener('mousemove', (e) => {
+  if (!draggingM) return;
+  const rect = canvasMirror.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * canvasMirror.width / rect.width;
+  const [wx] = fromPxM(px, 0);
+  let newDo = -wx;
+  if (newDo < 5) newDo = 5;
+  const slider = document.getElementById('doSlider');
+  if (newDo > +slider.max) newDo = +slider.max;
+  slider.value = Math.round(newDo);
+  document.getElementById('doVal').textContent = slider.value;
+  document.getElementById('caseSelect').value = 'manual';
+  drawMirror();
+});
+canvasMirror.addEventListener('mouseup', () => { draggingM = false; canvasMirror.style.cursor = 'grab'; });
+canvasMirror.addEventListener('mouseleave', () => { draggingM = false; canvasMirror.style.cursor = 'grab'; });
 
-      // ==================== KEYBOARD ====================
-      document.addEventListener("keydown", (e) => {
-        if (document.getElementById("simScreen").style.display !== "block")
-          return;
-        const slider = document.getElementById("doSlider");
-        if (document.activeElement === slider) return;
-        const step = e.shiftKey ? 10 : 1;
-        if (e.key === "ArrowLeft") {
-          slider.value = Math.max(
-            parseFloat(slider.min),
-            parseFloat(slider.value) - step,
-          );
-          document.getElementById("doVal").textContent = slider.value;
-          document.getElementById("caseSelect").value = "manual";
-          draw();
-          e.preventDefault();
-        } else if (e.key === "ArrowRight") {
-          slider.value = Math.min(
-            parseFloat(slider.max),
-            parseFloat(slider.value) + step,
-          );
-          document.getElementById("doVal").textContent = slider.value;
-          document.getElementById("caseSelect").value = "manual";
-          draw();
-          e.preventDefault();
-        }
-      });
+// Keyboard for mirror
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('mirrorScreen').classList.contains('active')) return;
+  const slider = document.getElementById('doSlider');
+  if (document.activeElement === slider) return;
+  const step = e.shiftKey ? 10 : 1;
+  if (e.key === 'ArrowLeft') {
+    slider.value = Math.max(+slider.min, +slider.value - step);
+    document.getElementById('doVal').textContent = slider.value;
+    document.getElementById('caseSelect').value = 'manual';
+    drawMirror();
+    e.preventDefault();
+  } else if (e.key === 'ArrowRight') {
+    slider.value = Math.min(+slider.max, +slider.value + step);
+    document.getElementById('doVal').textContent = slider.value;
+    document.getElementById('caseSelect').value = 'manual';
+    drawMirror();
+    e.preventDefault();
+  }
+});
 
-      // ==================== INITIAL ====================
-      applyTranslations();
-      onRChange();
-    </script>
-  </body>
+// ============================================================
+// LENS SIMULATOR (adapted from user's code)
+// ============================================================
+const canvasLens = document.getElementById('canvasLens');
+const ctxL = canvasLens.getContext('2d');
+const lensSlider = document.getElementById('lensDo');
+const lensW = 1000, lensH = 560;
+let lensView = { x: 200, y: 80 };
+let lensDragging = false, lensSliding = false;
+
+function lensParams() {
+  const fa = Math.min(500, Math.max(10, parseFloat(document.getElementById('lensF').value) || 50));
+  const ho = Math.min(200, Math.max(1, parseFloat(document.getElementById('lensHo').value) || 30));
+  const convex = document.getElementById('lensType').value === 'convex';
+  const d = +lensSlider.value, f = convex ? fa : -fa;
+  const di = Math.abs(d - f) < 1e-9 ? Infinity : d * f / (d - f);
+  return { fa, ho, convex, f, d, di, m: isFinite(di) ? -di / d : Infinity };
+}
+const XL = x => (x + lensView.x) / (2 * lensView.x) * lensW;
+const YL = y => lensH / 2 - y / lensView.y * (lensH / 2);
+
+function lineL(x1, y1, x2, y2, color, w=2, dash=[]) {
+  ctxL.save(); ctxL.strokeStyle = color; ctxL.lineWidth = w; ctxL.setLineDash(dash);
+  ctxL.beginPath(); ctxL.moveTo(XL(x1), YL(y1)); ctxL.lineTo(XL(x2), YL(y2)); ctxL.stroke(); ctxL.restore();
+}
+function headL(px, py, ang, color, s=10) {
+  ctxL.save(); ctxL.translate(px, py); ctxL.rotate(ang); ctxL.fillStyle = color;
+  ctxL.beginPath(); ctxL.moveTo(s/2, 0); ctxL.lineTo(-s/2, -s/2); ctxL.lineTo(-s/2, s/2); ctxL.fill(); ctxL.restore();
+}
+function rayL(x1, y1, x2, y2, color) {
+  lineL(x1, y1, x2, y2, color);
+  const ang = Math.atan2(YL(y2) - YL(y1), XL(x2) - XL(x1));
+  const a = Math.max(x1, -lensView.x), b = Math.min(x2, lensView.x), x = (a + b) / 2;
+  headL(XL(x), YL(y1 + (y2 - y1) * (x - x1) / (x2 - x1)), ang, color);
+}
+function textL(s, px, py, color='#222', size=16) {
+  ctxL.fillStyle = color; ctxL.font = size + 'px Arial, Tahoma'; ctxL.textAlign = 'center';
+  ctxL.direction = /[\u0600-\u06FF]/.test(s) ? 'rtl' : 'ltr';
+  const half = ctxL.measureText(s).width / 2;
+  const x = Math.min(lensW - half - 4, Math.max(half + 4, px));
+  const y = Math.min(lensH - 8, Math.max(16, py));
+  ctxL.strokeStyle = '#fff'; ctxL.lineWidth = 4; ctxL.lineJoin = 'round';
+  ctxL.strokeText(s, x, y); ctxL.fillText(s, x, y);
+}
+function arrowL(x, h, color) {
+  lineL(x, 0, x, h, color, 4);
+  headL(XL(x), YL(h) + (h >= 0 ? 6 : -6), h >= 0 ? -Math.PI / 2 : Math.PI / 2, color, 14);
+}
+
+function drawLens() {
+  const p = lensParams(), { fa, ho, convex, f, d, di, m } = p;
+  const hi = m * ho;
+  if (!lensDragging && !lensSliding) {
+    let x = Math.max(3.2 * fa, d * 1.15);
+    if (isFinite(di)) x = Math.max(x, Math.min(Math.abs(di) * 1.15, 7 * fa));
+    let y = Math.max(ho * 1.8, 60);
+    if (isFinite(hi)) y = Math.max(y, Math.min(Math.abs(hi), 5 * ho) * 1.3);
+    lensView = { x, y };
+  }
+  const dpr = window.devicePixelRatio || 1;
+  canvasLens.width = lensW * dpr; canvasLens.height = lensH * dpr;
+  ctxL.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctxL.save(); ctxL.scale(lensW / canvasLens.width * dpr, lensH / canvasLens.height * dpr); // dummy
+  ctxL.restore();
+
+  // Principal axis
+  lineL(-lensView.x, 0, lensView.x, 0, '#999', 1, [6,4]);
+
+  // Lens shape
+  const reach = isFinite(hi) ? Math.abs(hi) * 1.12 : 0;
+  const top = YL(Math.min(lensView.y * 0.93, Math.max(ho * 1.4, lensView.y * 0.65, reach)));
+  const bot = lensH - top, cx = XL(0);
+  ctxL.beginPath();
+  if (convex) {
+    ctxL.moveTo(cx, top);
+    ctxL.quadraticCurveTo(cx + 36, lensH / 2, cx, bot);
+    ctxL.quadraticCurveTo(cx - 36, lensH / 2, cx, top);
+  } else {
+    ctxL.moveTo(cx - 16, top); ctxL.lineTo(cx + 16, top);
+    ctxL.quadraticCurveTo(cx - 2, lensH / 2, cx + 16, bot);
+    ctxL.lineTo(cx - 16, bot);
+    ctxL.quadraticCurveTo(cx + 2, lensH / 2, cx - 16, top);
+  }
+  ctxL.fillStyle = 'rgba(3,169,244,.18)'; ctxL.fill();
+  ctxL.strokeStyle = 'navy'; ctxL.lineWidth = 2; ctxL.stroke();
+  lineL(0, -lensView.y, 0, lensView.y, 'rgba(26,35,126,.3)', 1, [3,4]);
+
+  // Focal points
+  [[-2*fa, '2F', 'green'], [-fa, 'F', 'red'], [0, 'O', 'black'],
+   [fa, "F'", 'red'], [2*fa, "2F'", 'green']].forEach(([x, n, c]) => {
+    ctxL.fillStyle = c; ctxL.beginPath(); ctxL.arc(XL(x), lensH / 2, 5, 0, 7); ctxL.fill();
+    textL(n, XL(x) + (x === 0 ? 12 : 0), lensH / 2 + 22, c);
+  });
+
+  // Rays
+  const rays = [
+    { c: 'darkorange', y0: ho, s: -ho / f },
+    { c: 'purple',     y0: 0,  s: -ho / d }
+  ];
+  if (isFinite(di)) rays.push({ c: 'crimson', y0: hi, s: 0 });
+  const virtual = isFinite(di) && di < 0;
+  for (const r of rays) {
+    rayL(-d, ho, 0, r.y0, r.c);
+    rayL(0, r.y0, lensView.x, r.y0 + r.s * lensView.x, r.c);
+    if (virtual) lineL(0, r.y0, di, r.y0 + r.s * di, r.c, 1.5, [6,5]);
+  }
+  if (!convex) lineL(0, ho, f, 0, 'darkorange', 1, [2,4]);
+  if (isFinite(di)) {
+    if (!convex) lineL(0, hi, fa, 0, 'crimson', 1, [2,4]);
+    else if (d < fa) lineL(-d, ho, -fa, 0, 'crimson', 1, [2,4]);
+  }
+
+  // Object
+  arrowL(-d, ho, '#000');
+  ctxL.save(); ctxL.strokeStyle = '#00bcd4'; ctxL.lineWidth = 2; ctxL.setLineDash([4,3]);
+  ctxL.beginPath(); ctxL.arc(XL(-d), YL(ho), 14, 0, 7); ctxL.stroke(); ctxL.restore();
+  textL(t('object'), XL(-d), YL(ho) - 22);
+
+  // Image
+  let off = false;
+  if (isFinite(di)) {
+    off = Math.abs(di) > lensView.x || Math.abs(hi) > lensView.y;
+    ctxL.globalAlpha = virtual ? 0.65 : 1;
+    arrowL(di, hi, 'blue');
+    ctxL.globalAlpha = 1;
+    if (Math.abs(di) <= lensView.x) {
+      textL(virtual ? t('imageVirtual') : t('imageReal'),
+            XL(di), YL(hi) + (hi >= 0 ? -12 : 24), 'blue');
+    }
+  }
+  textL(t('axis'), 60, lensH / 2 - 10, '#666', 13);
+
+  // Result
+  const n = v => isFinite(v) ? `<b class="num">${v.toFixed(2)}</b>` : '<b>∞</b>';
+  const am = Math.abs(m);
+  const desc = !isFinite(di) ? '—' : [
+    virtual ? t('virtual') : t('real'),
+    m > 0 ? t('upright') : t('inverted'),
+    Math.abs(am - 1) < 0.005 ? t('lsame') : am > 1 ? t('lbigger') : t('lsmaller')
+  ].join(currentLang === 'fa' ? '، ' : ', ');
+  document.getElementById('resultLens').innerHTML = `<b>${t('lensResults')}</b><br>
+    <span class="num">1/f = 1/do + 1/di</span><br>
+    ${t('ldi')}: ${n(di)}<br>${t('lm')}: ${n(m)}<br>${t('lih')}: ${n(hi)}<br>
+    ${t('ltype')}: <b>${desc}</b>
+    ${!isFinite(di) ? `<div class="case-info">${t('linf')}</div>` : ''}
+    ${off ? `<div class="case-info">${t('loff')}</div>` : ''}
+    <div class="case-info">${t('lsign')}</div>`;
+}
+
+function setLensDo(v) {
+  lensSlider.value = Math.round(v);
+  document.getElementById('lensDoVal').textContent = lensSlider.value;
+}
+function lensManual(v) {
+  setLensDo(v);
+  document.getElementById('lensCase').value = 'manual';
+  drawLens();
+}
+function applyLensCase() {
+  const { fa } = lensParams(), c = document.getElementById('lensCase').value;
+  lensSlider.max = Math.round(fa * 4);
+  const v = { in_f: 0.5, at_f: 1, f_2f: 1.5, at_2f: 2, beyond: 3 }[c];
+  setLensDo(v ? fa * v : +lensSlider.value);
+  drawLens();
+}
+
+document.getElementById('lensType').onchange = drawLens;
+document.getElementById('lensCase').onchange = applyLensCase;
+document.getElementById('lensF').oninput = applyLensCase;
+document.getElementById('lensHo').oninput = drawLens;
+lensSlider.oninput = () => lensManual(+lensSlider.value);
+lensSlider.onpointerdown = () => { lensSliding = true; };
+addEventListener('pointerup', () => { if (lensSliding) { lensSliding = false; drawLens(); } });
+
+// Drag object on lens canvas
+function lensPointer(e) {
+  const r = canvasLens.getBoundingClientRect();
+  return [(e.clientX - r.left) * lensW / r.width, (e.clientY - r.top) * lensH / r.height];
+}
+canvasLens.onpointerdown = e => {
+  const [px, py] = lensPointer(e);
+  const { d, ho } = lensParams();
+  if (Math.abs(px - XL(-d)) < 30 && py > YL(ho) - 30 && py < lensH / 2 + 30) {
+    lensDragging = true;
+    canvasLens.setPointerCapture(e.pointerId);
+    canvasLens.style.cursor = 'grabbing';
+  }
+};
+canvasLens.onpointermove = e => {
+  if (!lensDragging) return;
+  const x = lensPointer(e)[0] / lensW * 2 * lensView.x - lensView.x;
+  lensManual(Math.min(+lensSlider.max, Math.max(+lensSlider.min, -x)));
+};
+canvasLens.onpointerup = canvasLens.onpointercancel = () => {
+  if (!lensDragging) return;
+  lensDragging = false; canvasLens.style.cursor = 'grab'; drawLens();
+};
+
+// Keyboard for lens
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('lensScreen').classList.contains('active')) return;
+  if (/INPUT|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const step = (e.shiftKey ? 10 : 1) * (e.key === 'ArrowLeft' ? 1 : -1);
+  lensManual(Math.min(+lensSlider.max, Math.max(+lensSlider.min, +lensSlider.value + step)));
+  e.preventDefault();
+});
+
+// ============================================================
+// INITIAL
+// ============================================================
+applyAllTranslations();
+setDocumentLang(currentLang);
+// ensure canvases ready
+canvasMirror.width = 1000; canvasMirror.height = 560;
+canvasLens.width = 1000; canvasLens.height = 560;
+</script>
+</body>
 </html>
